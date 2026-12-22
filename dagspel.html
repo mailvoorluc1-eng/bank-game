@@ -4,125 +4,211 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>De Centrale Bankier: overleef de oliecrisis</title>
-<meta name="claude:search" content="Kort economisch browserspel over de oliecrisis van 1973. Je bent de baas van de centrale bank, leest acht kwartalen lang het nieuws en kiest steeds wat de rente doet. Daarna zie je je score en wat er echt gebeurde.">
+<meta name="claude:search" content="Kort economisch browserspel over de oliecrisis van 1973. Je bent de baas van de centrale bank en bedient een benzinepomp met een draaiknop voor de rente. Na acht kwartalen krijg je een benzinebon met je score en lees je wat er echt gebeurde.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600&family=Barlow:wght@500;700&family=Bowlby+One&display=swap">
 <style>
-:root{color-scheme:light;--bg:#f3e6c8;--papier:#fffaee;--ink:#33190d;--zacht:#6d4a35;--lijn:#d9c096;
-  --bruin:#5a2a14;--oranje:#d9541e;--oker:#eaa221;--groen:#3f7a3a;--geel:#b97a00;--rood:#b3261e;
-  --kop:"Cooper Black","Bookman Old Style",Rockwell,Georgia,serif;--krant:Georgia,"Times New Roman",serif}
-*{box-sizing:border-box}
+:root{color-scheme:light;--ink:#1b1a1f;--rood:#e02d1b;--dieprood:#a81b10;--wit:#fbfaf5;--geel:#ffcf24;--groen:#1f8a4c;
+  --lucht:#f7b267;--zon:#fff0c9;--ver:#c9752f;--veld:#a8902f;--boom:#7d3f1b;
+  --kop:"Bowlby One","Arial Black",sans-serif;--tekst:Barlow,"Trebuchet MS",sans-serif;--cijfer:"Barlow Condensed","Arial Narrow",sans-serif}
+html[data-seizoen=winter]{--lucht:#b9dcec;--zon:#fff;--ver:#8fb4c6;--veld:#f3f8fa;--boom:#4b6272}
+html[data-seizoen=lente]{--lucht:#a9e0cd;--zon:#fff6b8;--ver:#56a886;--veld:#7cc356;--boom:#22704a}
+html[data-seizoen=zomer]{--lucht:#71c5f0;--zon:#ffe45c;--ver:#3d8f86;--veld:#f2cd45;--boom:#1f6b3d}
+*{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
-body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font:17px/1.5 "Trebuchet MS",Verdana,sans-serif;overflow-wrap:break-word}
-.strepen{height:24px;background:linear-gradient(var(--bruin) 0 33%,var(--oranje) 33% 67%,var(--oker) 67%)}
-main{max-width:600px;margin:auto;padding:16px 16px 40px}
-h1,h2,h3,p{margin:0}
-h1{font:700 2.3rem/1.1 var(--kop)}
-h2{font:700 1.45rem/1.25 var(--kop)}
-h3{font:700 1rem/1.4 inherit;font-size:1rem}
-section{display:grid;gap:16px}
-section:focus,h2:focus{outline:none}
-.zacht{color:var(--zacht)}
-ul{margin:0;padding-left:1.2em}li+li{margin-top:6px}
-button{font:inherit;font-weight:700;min-height:50px;padding:8px;border:2px solid var(--bruin);border-radius:12px;background:var(--papier);color:var(--ink);cursor:pointer}
-button.hoofd{width:100%;background:var(--bruin);color:#fff}
-button:hover{background:var(--oker);color:var(--ink)}
-button:focus-visible{outline:3px solid var(--oranje);outline-offset:2px}
-.status{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
-.status b{font:700 1.45rem/1.2 var(--kop)}
-.vak{background:var(--papier);border-radius:12px;padding:14px}
-.krant{background:var(--papier);padding:14px 16px 16px;border-top:5px double var(--ink);border-bottom:1px solid var(--ink)}
-.krant h2{font:700 1.5rem/1.2 var(--krant);margin-bottom:8px}
-.meters{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.meter b{display:block;font-size:1.9rem;line-height:1.2;font-variant-numeric:tabular-nums}
-.meter small{display:block;font-size:.85rem;line-height:1.35}
-.groen{color:var(--groen)}.geel{color:#8a5a00}.rood{color:var(--rood)}
-.balk{height:12px;border-radius:6px;background:var(--lijn);overflow:hidden;margin-top:6px}
-.balk i{display:block;height:100%;background:var(--groen);transition:width .5s}
-.balk i.laag{background:var(--rood)}
-.keuzes{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:10px}
-.keuzes button{padding:6px 0;font-size:1.05rem;line-height:1.2;font-variant-numeric:tabular-nums}
-.uitersten{display:flex;justify-content:space-between;font-size:.85rem;color:var(--zacht);margin-top:6px}
-table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
-th,td{padding:7px 4px;text-align:right;border-bottom:1px solid var(--lijn);font-size:.95rem}
-th:first-child,td:first-child{text-align:left}tr:last-child td{border-bottom:0}
-.score{font:700 4rem/1 var(--kop);color:var(--oranje)}
-.score small{font-size:1.2rem;color:var(--zacht)}
-.reeks{margin:0;display:grid;grid-template-columns:repeat(8,1fr);gap:6px;list-style:none;padding:0}
-.reeks li{margin:0;height:40px;border-radius:8px;display:grid;place-items:center;font-weight:700;color:#fff;background:var(--groen)}
-.reeks .geel{background:var(--oker);color:var(--ink)}.reeks .rood{background:var(--rood);color:#fff}.reeks .leeg{background:var(--lijn);color:var(--zacht)}
-@media (max-width:360px){main{padding-inline:12px}h1{font-size:2rem}.meter b{font-size:1.6rem}.keuzes{gap:5px}}
-@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+html{overflow-x:clip;background:var(--lucht);transition:background 1s}
+body{margin:0;color:var(--ink);font:500 17px/1.45 var(--tekst);overflow-x:clip}
+h1,h2,h3,p,ol{margin:0}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+:focus{outline:none}
+button:focus-visible,input:focus-visible+span{outline:3px solid var(--ink);outline-offset:3px}
+
+/* ---------- Landschap ---------- */
+#decor{position:fixed;inset:0;width:100%;height:100%;z-index:-1}
+#decor *{transition:fill 1s}
+.lucht{fill:var(--lucht)}.zon{fill:var(--zon)}.ver{fill:var(--ver)}.veld{fill:var(--veld)}.boom{fill:var(--boom)}
+.rijdt{animation:rijd 15s linear infinite}
+.rijdt.traag{animation-duration:26s}.rijdt.b{animation-delay:-9s}.rijdt.c{animation-delay:-16s}
+@keyframes rijd{from{transform:translateX(-200px)}to{transform:translateX(1400px)}}
+.autoloos .autos,.fietsers{display:none}.autoloos .fietsers{display:block}
+
+/* ---------- Spel ---------- */
+main{min-height:100svh;display:flex;flex-direction:column;justify-content:space-between;gap:12px;max-width:1080px;margin:auto;padding:16px 20px 0}
+.moment{display:flex;align-items:center;justify-content:space-between;gap:12px;font-weight:700}
+.tellers{display:flex;gap:5px}
+.tellers i{width:11px;height:11px;border-radius:50%;border:2px solid var(--ink)}
+.tellers .geweest{background:var(--ink)}.tellers .nu{background:var(--wit)}
+.verhaal h1{font:400 clamp(1.55rem,7.4vw,2.1rem)/1.04 var(--kop);margin:10px 0 8px;text-wrap:balance}
+.verhaal p{max-width:34em}.verhaal p+p{margin-top:4px;font-weight:700}.verhaal p:empty{display:none}
+.pomp{position:relative;width:min(336px,100%);margin:0 auto;flex:none}
+.meter{display:block;width:184px;margin:0 auto -4px}
+.naald{transform-origin:108px 100px;transition:transform 1.1s cubic-bezier(.3,1.5,.5,1)}
+.kast{position:relative;background:var(--rood);border-radius:26px 26px 0 0;padding:12px 12px 16px;box-shadow:inset -10px 0 0 var(--dieprood)}
+.slang{position:absolute;right:-19px;top:112px;width:60px;height:330px;overflow:visible}
+.paneel{position:relative;background:var(--wit);border-radius:16px;padding:10px 12px 10px;margin-right:8px}
+.ramen{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.raam{text-align:center;font-weight:700;font-size:.95rem;line-height:1.3}
+.wielen{display:flex;justify-content:center;align-items:center;gap:2px;margin:3px 0 5px;padding:4px;background:var(--ink);border-radius:8px;color:#fff;font:600 2.7rem/1 var(--cijfer);height:58px;overflow:hidden}
+.wiel{width:.62em;height:50px;overflow:hidden;background:linear-gradient(#000,#3b3a42 45%,#3b3a42 55%,#000);border-radius:3px}
+.wiel.tiende{background:linear-gradient(#7d0f06,var(--rood) 45%,var(--rood) 55%,#7d0f06)}
+.komma{align-self:flex-end;font-size:1.7rem;line-height:1.35;margin:0 1px}.procent{font-size:1.5rem;margin-left:4px}
+.wiel span{display:block;transition:transform .9s cubic-bezier(.3,1.25,.5,1)}
+.wiel b{display:block;height:50px;line-height:50px;font-weight:600;text-align:center}
+.lamp{display:flex;align-items:center;justify-content:center;gap:6px;font-weight:500;font-size:.88rem;white-space:nowrap}
+.lamp::before{content:"";width:12px;height:12px;border-radius:50%;background:var(--groen);flex:none}
+.lamp.geel::before{background:var(--geel);box-shadow:inset 0 0 0 2px var(--ink)}.lamp.rood::before{background:var(--rood);border-radius:2px}
+.jaar .wielen{font-size:5.6rem;height:112px;gap:4px;border-radius:12px;margin:0 0 12px}
+.jaar .wiel{width:.6em;height:104px}.jaar .wiel b{height:104px;line-height:104px}.jaar .wiel span{transition-duration:2.2s}
+.jaar li{margin-top:5px}.jaar ul{margin:0;padding-left:1.1em;font-size:1rem;line-height:1.35}
+fieldset{border:0;margin:4px 0 0;padding:0}
+.draai{position:relative;width:250px;height:162px;margin:auto;touch-action:none}
+.stand{position:absolute;left:125px;top:112px;width:44px;height:44px;margin:-22px;cursor:pointer}
+.stand input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.stand span{display:grid;place-items:center;height:100%;border-radius:50%;font:600 1.45rem/1 var(--cijfer);pointer-events:none}
+.stand input:checked+span{background:var(--ink);color:#fff}
+.stand input:hover:not(:checked):not(:disabled)+span{background:#e7e4da}
+.knop{position:absolute;left:125px;top:112px;width:108px;height:108px;margin:-54px;border-radius:50%;background:var(--ink);cursor:grab;transition:transform .3s cubic-bezier(.3,1.6,.5,1)}
+.knop::before{content:"";position:absolute;inset:0;border-radius:50%;background:repeating-conic-gradient(#000 0 5deg,#45434d 5deg 10deg)}
+.knop::after{content:"";position:absolute;left:50%;top:3px;width:8px;height:20px;margin-left:-4px;border-radius:4px;background:var(--geel)}
+.rente{position:absolute;left:125px;top:112px;width:72px;height:72px;margin:-36px;border-radius:50%;background:var(--geel);display:grid;place-items:center;font:600 1.9rem/1 var(--cijfer);pointer-events:none}
+.richting{display:flex;justify-content:space-between;font-size:.88rem;line-height:1.2;position:absolute;inset:auto 0 0;pointer-events:none}
+.richting span{width:70px}.richting span+span{text-align:right}
+.vast .stand,.vast .knop{cursor:default}.vast .stand input:not(:checked)+span{opacity:.35}
+.actie{position:sticky;bottom:10px;z-index:2;display:block;width:calc(100% - 8px);min-height:54px;margin-top:10px;padding:4px 8px 0;border:0;border-radius:14px;background:var(--geel);color:var(--ink);font:400 1.12rem/1.1 var(--kop);cursor:pointer;box-shadow:0 5px 0 #b48700}
+.actie:hover{background:#ffdb57}.actie:active{transform:translateY(4px);box-shadow:0 1px 0 #b48700}
+.voet{height:12px;margin:0 -8px;background:var(--ink);border-radius:5px 5px 0 0}
+@media (max-width:350px){main{padding-inline:12px}.stempel{font-size:.82rem;right:10px;border-width:3px;padding:4px 8px}.paneel{padding-inline:8px}.ramen{gap:8px}.raam .wielen{font-size:2.4rem}.lamp{font-size:.78rem;gap:4px}.draai{margin-inline:calc(50% - 125px)}.slang{right:-12px}}
+@media (min-width:860px){
+  main{display:grid;grid-template-columns:minmax(0,1fr) 400px;align-items:end;gap:40px;padding-top:32px}
+  .meter{width:216px}.verhaal{align-self:start;padding-top:3vh}.verhaal h1{max-width:12.5em;font-size:clamp(2.2rem,4vw,3.2rem);margin:18px 0 16px}
+  .verhaal p{font-size:1.22rem}.tellers i{width:14px;height:14px}
+}
+
+/* ---------- Eindscherm ---------- */
+#einde{position:relative;padding:28px 16px 0}
+.bon{position:relative;max-width:640px;margin:auto;background:#ffb9ad;overflow:hidden;clip-path:var(--rand)}
+#rozet{position:absolute;inset:0;width:100%;height:100%}
+.bonboven{position:relative;padding:26px 24px 22px}
+.bonboven h2{font:400 clamp(1rem,4.9vw,1.4rem)/1.15 var(--kop)}
+.bonboven p{font-size:.95rem}
+.punten{font:400 clamp(6rem,30vw,10.5rem)/.95 var(--kop);color:var(--dieprood);margin:8px 0 2px -4px;letter-spacing:-.03em}
+.stempel{position:absolute;right:14px;bottom:14px;transform:rotate(-8deg);background:#ffb9ad;border:4px solid var(--ink);border-radius:8px;padding:5px 12px;font:400 1.15rem/1.1 var(--kop)}
+.strook{position:relative;list-style:none;padding:0;display:grid;grid-template-columns:repeat(4,1fr);border-top:2px dashed var(--dieprood)}
+.strook li{padding:10px 6px 12px;text-align:center;font-size:.85rem;line-height:1.25;border-right:2px dashed var(--dieprood)}
+.strook li:nth-child(4n){border-right:0}.strook li:nth-child(n+5){border-top:2px dashed var(--dieprood)}
+.strook b{display:block;font:600 2.1rem/1.05 var(--cijfer)}
+.strook .groen{background:#8fd6a4}.strook .geel{background:var(--geel)}.strook .rood{background:var(--rood);color:#fff}.strook .leeg{background:#0002}
+.uitleg{margin-top:20px!important;font-size:.95rem;color:#55535c}
+.echt{background:var(--wit);margin:28px -16px 0;padding:40px 20px 48px}
+.echt>div{max-width:940px;margin:auto;display:grid;gap:32px}
+.echt h3{font:400 1.6rem/1.1 var(--kop);margin-bottom:12px}
+.rij{display:grid;grid-template-columns:3.2em 1fr;gap:4px 10px;align-items:center;margin-top:16px}
+.rij h4{grid-column:1/-1;margin:0;font-size:1rem}
+.rij i{display:block;height:26px;background:var(--rood);min-width:3px;transition:width 1s}
+.rij .toen{background:var(--ink)}
+.staaf{display:flex;align-items:center;gap:8px;font:600 1.3rem/1 var(--cijfer)}
+.lessen{list-style:none;padding:0;display:grid;gap:14px}
+.lessen li{font-size:1.2rem;line-height:1.35;font-weight:700;border-top:3px solid var(--ink);padding-top:10px}
+.echt .actie{width:100%;max-width:360px;margin:4px auto 0}
+.bronnen{font-size:.88rem;color:#55535c}
+@media (min-width:640px){.strook{grid-template-columns:repeat(8,1fr)}.strook li:nth-child(n){border-top:0;border-right:2px dashed var(--dieprood)}.strook li:last-child{border-right:0}.stempel{right:40px;top:84px;bottom:auto;font-size:1.7rem}}
+@media (min-width:860px){.echt>div{grid-template-columns:1fr 1fr;gap:36px 64px}.grafiek{grid-row:1/3}.slot,.bronnen{grid-column:1/-1;text-align:center}}
+@media (prefers-reduced-motion:reduce){*,*::before{transition:none!important}.rijdt{animation-play-state:paused;animation-delay:-7s}}
 </style>
 </head>
 <body>
-<div class="strepen"></div>
-<main>
-<section id="intro">
-  <h1 id="naam"></h1>
-  <p id="moeilijk" class="zacht"></p>
-  <p id="inleiding"></p>
-  <div class="vak">
-    <h3>Zo werkt het</h3>
-    <ul>
-      <li>Elk kwartaal lees je het nieuws. Daarna kies je wat de rente doet.</li>
-      <li>Hogere rente remt de prijzen, maar kost banen. Lagere rente doet het omgekeerde.</li>
-      <li>Let op: het grootste deel van je besluit werkt pas een kwartaal later.</li>
-      <li id="doelen"></li>
-      <li>Hoe meer vertrouwen je houdt, hoe hoger je score.</li>
-    </ul>
-  </div>
-  <button class="hoofd" id="begin"></button>
-</section>
+<svg id="decor" viewBox="0 0 1200 800" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+  <defs>
+    <g id="auto"><path d="M6 44V30q0-6 7-7l22-3L48 5q3-4 8-4h38q6 0 9 5l9 15 17 3q7 1 7 8v12z"/><path d="M42 20 53 8h18v12zM77 8h15l7 12H77z" fill="#dff1f7"/><path d="M6 32h8v5H6zM128 32h8v5h-8z" fill="#fff0c9"/><g fill="#1b1a1f"><circle cx="34" cy="44" r="12"/><circle cx="108" cy="44" r="12"/></g><g fill="#d9d6cf"><circle cx="34" cy="44" r="5"/><circle cx="108" cy="44" r="5"/></g></g>
+    <g id="fiets" fill="none" stroke="#1b1a1f" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="16" cy="50" r="14"/><circle cx="66" cy="50" r="14"/><path d="M16 50 28 26h28l10 24M28 26l12 24 16-24M16 50h24M56 26l-3-9h9M23 22h10"/></g>
+    <g id="mens"><circle cx="45" cy="-19" r="8" fill="#5b2c17"/><path d="M27 21 36-9h11l3 9 10 14-4 3-11-10-6 14 7 14-5 14-6-2 3-12z"/></g>
+    <g id="boomstam"><path d="M-3 0h6v-30h-6z"/><ellipse cx="0" cy="-62" rx="15" ry="46"/></g>
+  </defs>
+  <path class="lucht" d="M0 0h1200v800H0z"/>
+  <circle class="zon" cx="720" cy="352" r="74"/>
+  <g transform="translate(0 76)">
+  <path class="ver" d="M0 404h70v-18h40v18h90l8-30h6l8-52 8 52h34v30h150v-12h60v12h190v-24h16v-16h30v16h24v24h120v-14h90v14h50v-40h20v40h186v60H0z"/>
+  <g class="ver"><path d="m958 404 9-62h22l9 62z"/><path d="m976 342 44-46 5 5-46 45zM978 340l-46-44 5-5 45 46zM976 344l46 44 5-5-45-45zM980 344l-44 46-5-5 46-45z"/></g>
+  <path class="veld" d="M0 418h1200v200H0z"/>
+  <g class="boom"><use href="#boomstam" x="60" y="438"/><use href="#boomstam" x="112" y="438"/><use href="#boomstam" x="164" y="438"/><use href="#boomstam" x="216" y="438"/><use href="#boomstam" x="425" y="438"/><use href="#boomstam" x="462" y="438"/><use href="#boomstam" x="744" y="438"/><use href="#boomstam" x="781" y="438"/><use href="#boomstam" x="1060" y="438"/><use href="#boomstam" x="1112" y="438"/><use href="#boomstam" x="1164" y="438"/></g>
+  <path d="M0 462h1200v98H0z" fill="#34333b"/><path d="M0 462h1200v5H0zM0 555h1200v5H0z" fill="#fbfaf5"/>
+  <path d="M0 511h1200" stroke="#fbfaf5" stroke-width="5" stroke-dasharray="46 40"/>
+  <g class="autos">
+    <g class="rijdt"><use href="#auto" y="450" fill="#ffcf24"/></g>
+    <g class="rijdt b"><use href="#auto" y="450" fill="#2c6fbb"/></g>
+    <g class="rijdt traag c"><use href="#auto" y="494" fill="#1f8a4c"/></g>
+  </g>
+  <g class="fietsers">
+    <g class="rijdt traag"><use href="#fiets" y="438"/><use href="#mens" y="438" fill="#e02d1b"/><use href="#fiets" x="96" y="438"/><use href="#mens" x="96" y="438" fill="#2c6fbb"/></g>
+    <g class="rijdt traag c"><use href="#fiets" y="486"/><use href="#mens" y="486" fill="#ffcf24"/></g>
+  </g>
+  <path d="M0 560h1200v240H0z" fill="#cfcbc2"/><path d="M0 560h1200v12H0z" fill="#a7a299"/>
+  <path d="M0 640h1200M0 740h1200M150 572 60 800M390 572l-40 228M810 572l40 228M1050 572l90 228" stroke="#bdb8ae" stroke-width="3"/>
+  </g>
+</svg>
 
-<section id="spel" hidden>
-  <div class="status"><b id="datum"></b><span id="beurt"></span></div>
-  <div class="krant"><h2 id="kop" tabindex="-1"></h2><p id="tekst"></p></div>
-  <div class="meters">
-    <div class="vak meter"><span>Inflatie</span><b id="inf"></b><small id="infUitleg"></small></div>
-    <div class="vak meter"><span>Werkloosheid</span><b id="unm"></b><small id="unmUitleg"></small></div>
+<main id="spel">
+  <div class="verhaal">
+    <div class="moment" id="moment"><span id="datum"></span><span class="tellers" id="tellers" aria-hidden="true"></span></div>
+    <h1 id="kop" tabindex="-1"></h1>
+    <p id="tekst"></p><p id="waarom"></p>
   </div>
-  <div><div class="status"><span>Vertrouwen in jou</span><span id="trust"></span></div><div class="balk"><i id="trustBalk"></i></div></div>
-  <div id="kiezen">
-    <h3>De rente is <span id="rente"></span>. Wat doe je?</h3>
-    <div class="keuzes" id="keuzes"></div>
-    <div class="uitersten"><span>meer banen</span><span>minder inflatie</span></div>
+  <div class="pomp">
+    <svg class="meter" viewBox="0 0 216 112" role="img" aria-labelledby="trust">
+      <path d="M0 112v-4a108 108 0 0 1 216 0v4z" fill="#1b1a1f"/><path d="M8 112v-4a100 100 0 0 1 200 0v4z" fill="#fbfaf5"/>
+      <g fill="none" stroke-width="11"><path d="M29 100a79 79 0 0 1 23-56" stroke="#e02d1b"/><path d="M54 42a79 79 0 0 1 133 58" stroke="#1b1a1f"/></g>
+      
+      <g class="naald" id="naald"><path d="m104 100 4-76 4 76z" fill="#e02d1b"/></g><path d="M42 86h132v26H42z" fill="#1b1a1f"/><text id="trust" x="108" y="105" font-family="Barlow,sans-serif" font-weight="700" font-size="16" fill="#fff" text-anchor="middle"></text>
+    </svg>
+    <svg class="slang" viewBox="0 0 60 330" aria-hidden="true"><path d="M30 60c34 20 26 90 22 150s-14 90-34 80" fill="none" stroke="#1b1a1f" stroke-width="9" stroke-linecap="round"/><path d="M22 18h20l8 14v34H34V42H22z" fill="#1b1a1f"/><path d="M26 6h10v16H26z" fill="#8b8993"/></svg>
+    <div class="kast">
+      <div class="paneel jaar" id="start">
+        <div class="wielen" id="jaar"></div>
+        <ul><li id="doelen"></li><li>Hogere rente remt de prijzen, maar kost banen.</li><li>De rente werkt vooral een kwartaal later.</li><li>Is het vertrouwen op, dan word je ontslagen.</li></ul>
+      </div>
+      <div class="paneel" id="bediening" hidden>
+        <div class="ramen">
+          <div class="raam">Inflatie<div class="wielen" id="inf"></div><div class="lamp" id="infLamp"></div></div>
+          <div class="raam">Werkloosheid<div class="wielen" id="unm"></div><div class="lamp" id="unmLamp"></div></div>
+        </div>
+        <fieldset id="draai"><legend class="sr">Kies de rente</legend>
+          <div class="draai" id="schijf"><div class="knop" id="knop"></div><output class="rente" id="rente"></output>
+            <div class="richting"><span>meer banen</span><span>lagere prijzen</span></div></div>
+        </fieldset>
+      </div>
+      <button class="actie" id="actie"></button>
+    </div>
+    <div class="voet"></div>
   </div>
-  <div id="gevolg" class="vak" hidden>
-    <h3>Waardoor kwam dat?</h3>
-    <table><thead><tr><th></th><th>Inflatie</th><th>Werkloosheid</th></tr></thead><tbody id="oorzaken"></tbody></table>
-    <p class="zacht" id="les" style="margin-top:8px"></p>
-  </div>
-  <button class="hoofd" id="verder" hidden></button>
-</section>
+</main>
 
 <section id="einde" hidden>
-  <h2 id="eindKop" tabindex="-1"></h2>
-  <div class="score"><span id="score"></span> <small id="hoogste"></small></div>
-  <ol class="reeks" id="reeks"></ol>
-  <p id="eindTekst"></p>
-  <p class="zacht">In de vakjes staat je vertrouwen na elk kwartaal. Je score is het gemiddelde daarvan, keer 10. Kwartalen die je niet haalt tellen als 0.</p>
-  <div class="vak">
-    <h3>Jij en de echte geschiedenis</h3>
-    <table><thead><tr><th></th><th>Jij</th><th>Echt</th></tr></thead><tbody id="vergelijk"></tbody></table>
+  <div class="bon" id="bon">
+    <svg id="rozet" viewBox="0 0 640 420" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path id="lijnen" fill="none" stroke="#e02d1b" stroke-opacity=".28" stroke-width="1"/></svg>
+    <div class="bonboven"><h2 id="eindKop" tabindex="-1"></h2><div class="punten" id="score"></div><p id="hoogste"></p><div class="stempel" id="stempel"></div></div>
+    <ol class="strook" id="reeks"></ol>
   </div>
-  <div class="vak"><h3>Wat gebeurde er echt?</h3><p id="echt" style="margin:4px 0 12px"></p><h3>Onthoud dit</h3><ul id="lessen"></ul></div>
-  <button class="hoofd" id="opnieuw">Speel nog een keer</button>
-  <p class="zacht" style="font-size:.85rem" id="bronnen"></p>
+  <div class="echt"><div>
+    <div class="grafiek"><h3>Jij en toen</h3><div id="vergelijk"></div><p class="uitleg">Je score is je gemiddelde vertrouwen over de acht kwartalen, keer 10. Kwartalen die je niet haalt, tellen als 0.</p></div>
+    <div><h3>Zo ging het echt</h3><p id="echt"></p></div>
+    <div class="lessenvak"><h3>Onthoud dit</h3><ul class="lessen" id="lessen"></ul></div>
+    <div class="slot"><button class="actie" id="opnieuw">Nog een keer</button></div>
+    <p class="bronnen">Echte cijfers: Parlement.com. Het spel is een vereenvoudiging: de rente en de gevolgen per kwartaal zijn bedacht.</p>
+  </div></div>
 </section>
-</main>
 
 <script id="model">
 // Eén tijdperk. Alles wat per tijdperk verschilt staat hier, zodat er later meer bij kunnen.
 // aanbod: duwt de inflatie direct op. vraag: positief = minder bestedingen, dus meer werkloosheid.
 const TIJDPERK = {
-  naam: "Overleef de oliecrisis", moeilijkheid: 4, hoogste: 724, jaar: 1973, kwartaal: 4,
-  inleiding: "Het is oktober 1973. Arabische landen leveren geen olie meer aan Nederland. Jij bent de baas van de centrale bank. De prijzen stijgen al snel en de rente is laag. Houd het acht kwartalen vol.",
+  naam: "Overleef de oliecrisis", kort: "Oliecrisis", moeilijkheid: 4, hoogste: 724, jaar: 1973, kwartaal: 4,
+  inleiding: "Er komt geen olie meer. Jij bent de baas van de centrale bank. Houd het twee jaar vol.",
   start: {inf: 8, unm: 2.9, exp: 7.5, rate: 5, gap: 0, trust: 68},
   natuurlijk: 3, neutraal: 1, anker: 5,
   goed: {inf: 7.5, unm: 4}, slecht: {inf: 9.5, unm: 5.5},
   beurten: [
-    {kop: "Olieboycot! Nederland krijgt geen olie meer", tekst: "Autorijden op zondag is verboden. Olie wordt snel duurder, en daarmee bijna alles.", aanbod: 1.3, vraag: 0.2,
+    {kop: "Olieboycot! Nederland krijgt geen olie meer", tekst: "Autorijden op zondag is verboden. Olie wordt snel duurder, en daarmee bijna alles.", autoloos: true, aanbod: 1.3, vraag: 0.2,
       les: "Dure olie maakt alles duurder. De rente kan geen olie maken, maar wel de rest van de prijzen afremmen."},
-    {kop: "Olie bijna vier keer zo duur, benzine op de bon", tekst: "Mensen houden minder geld over voor andere dingen. Winkels merken dat.", aanbod: 1.8, vraag: 0.4,
+    {kop: "Olie bijna vier keer zo duur", tekst: "Benzine gaat op de bon. Mensen houden minder geld over voor andere dingen.", aanbod: 1.8, vraag: 0.4,
       les: "Prijzen stijgen en banen verdwijnen tegelijk. Dat heet stagflatie. Met één rente kun je niet allebei oplossen."},
     {kop: "Kabinet trekt miljarden uit om banen te redden", tekst: "Het parlement keurt een pakket van 2,25 miljard gulden goed. Er wordt meer uitgegeven.", aanbod: 0, vraag: -0.7,
       les: "Extra uitgaven van de overheid geven banen, maar jagen ook de prijzen op."},
@@ -173,115 +259,196 @@ const score = (t, s) => Math.round(10 * s.hist.reduce((n, h) => n + h.trust, 0) 
 
 <script>
 const $ = id => document.getElementById(id), T = TIJDPERK, N = T.beurten.length;
-const getal = x => (Math.abs(x) < 0.05 ? 0 : x).toFixed(1).replace('.', ',');
+const getal = x => (Math.abs(x) < 0.05 ? 0 : x).toFixed(1).replace('.', ',').replace('-', '−');
 const pct = x => getal(x) + '%';
-const plus = x => (x >= 0.05 ? '+' : '') + getal(x).replace('-', '−');
 const heel = x => String(x).replace('.', ',') + '%';
 const jaarVan = i => T.jaar + Math.floor((T.kwartaal - 1 + i) / 4);
-const datum = i => jaarVan(i) + ', kwartaal ' + ((T.kwartaal - 1 + i) % 4 + 1);
-let s;
+const seizoenVan = i => ['winter', 'lente', 'zomer', 'herfst'][(T.kwartaal - 1 + i) % 4];
+const datum = i => seizoenVan(i)[0].toUpperCase() + seizoenVan(i).slice(1) + ' ' + jaarVan(i);
+let s = start(T), keuze = 0, fase = 'start';
 
-function el(tag, klasse, tekst){
+function el(tag, klasse, tekst = ''){
   const e = document.createElement(tag);
   if (klasse) e.className = klasse;
   e.textContent = tekst;
   return e;
 }
-function rij(...cellen){
-  const tr = document.createElement('tr');
-  tr.append(...cellen.map(c => el('td', '', c)));
-  return tr;
+
+/* ---------- Telwielen ---------- */
+function maakWielen(vak, rijen, tiende){
+  vak.replaceChildren(...rijen.map((tekens, i) => {
+    const wiel = el('div', 'wiel' + (tiende && i === rijen.length - 1 ? ' tiende' : '')), band = el('span');
+    band.append(...tekens.map(t => el('b', '', t)));
+    wiel.append(band);
+    return wiel;
+  }));
+  vak.setAttribute('role', 'img');
+  if (tiende) { vak.lastChild.before(el('span', 'komma', ',')); vak.append(el('span', 'procent', '%')); }
 }
-function toon(id){
-  for (const x of ['intro', 'spel', 'einde']) $(x).hidden = x !== id;
-  scrollTo(0, 0);
+const CIJFERS = [...'0123456789'];
+function draaiWielen(vak, plekken, label){
+  vak.setAttribute('aria-label', label);
+  const wielen = vak.querySelectorAll('.wiel');
+  plekken.forEach((n, i) => {
+    const band = wielen[i].firstChild;
+    band.style.transform = `translateY(${-100 * n / band.children.length}%)`;
+  });
 }
-function tekenMeters(vorig){
+function toonPercentage(id, x){
+  const t = Math.round(Math.abs(x) * 10);
+  draaiWielen($(id), [x <= -0.05 ? 10 : Math.floor(t / 100) % 10, Math.floor(t / 10) % 10, t % 10], pct(x));
+}
+
+/* ---------- Draaiknop ---------- */
+const HOEK = 38;
+function kies(d){
+  keuze = d;
+  $('schijf').querySelector(`input[value="${d}"]`).checked = true;
+  $('knop').style.transform = `rotate(${d * HOEK}deg)`;
+  $('rente').textContent = heel(begrens((fase === 'gevolg' ? s.hist.at(-1).rate - d : s.rate) + d, 0, 20));
+}
+for (const d of [-2, -1, 0, 1, 2]) {
+  const l = el('label', 'stand'), i = el('input'), a = d * HOEK * Math.PI / 180;
+  i.type = 'radio'; i.name = 'rente'; i.value = d;
+  i.setAttribute('aria-label', d ? `Rente ${Math.abs(d)} procentpunt ${d > 0 ? 'omhoog' : 'omlaag'}` : 'Rente gelijk houden');
+  i.onchange = () => kies(d);
+  l.style.transform = `translate(${Math.sin(a) * 88}px,${-Math.cos(a) * 88}px)`;
+  l.append(i, el('span', '', d > 0 ? '+' + d : String(d).replace('-', '−')));
+  $('schijf').append(l);
+}
+$('knop').onpointerdown = e => { if (fase === 'kiezen') $('knop').setPointerCapture(e.pointerId); };
+$('knop').onpointermove = e => {
+  if (fase !== 'kiezen' || !$('knop').hasPointerCapture(e.pointerId)) return;
+  const v = $('schijf').getBoundingClientRect(), dx = e.clientX - v.left - 125, dy = v.top + 112 - e.clientY;
+  if (Math.hypot(dx, dy) > 14) kies(begrens(Math.round(Math.atan2(dx, dy) * 180 / Math.PI / HOEK), -2, 2));
+};
+
+/* ---------- Pomp ---------- */
+function tekenPomp(vorig){
   for (const k of ['inf', 'unm']) {
     const stand = kleur(s[k], T.goed[k], T.slecht[k]);
-    $(k).textContent = pct(s[k]);
-    $(k).className = stand;
-    const oordeel = {groen: 'Goed', geel: 'Te hoog', rood: 'Veel te hoog'}[stand];
-    $(k + 'Uitleg').textContent = vorig ? `${oordeel}. Was ${pct(vorig[k])}` : `${oordeel}. Doel: tot ${heel(T.goed[k])}`;
+    toonPercentage(k, s[k]);
+    $(k + 'Lamp').className = 'lamp ' + stand;
+    $(k + 'Lamp').textContent = vorig ? `was ${pct(vorig[k])}` : `${stand === 'groen' ? 'goed' : 'te hoog'}, doel ${heel(T.goed[k])}`;
   }
-  $('trust').textContent = Math.round(s.trust) + ' van 100';
-  $('trustBalk').style.width = s.trust + '%';
-  $('trustBalk').className = s.trust < 30 ? 'laag' : '';
+  $('trust').textContent = `vertrouwen ${Math.round(s.trust)}`;
+  $('naald').style.transform = `rotate(${(s.trust - 50) * 1.7}deg)`;
+}
+function toonTellers(nu){
+  $('tellers').replaceChildren(...T.beurten.map((_, i) => el('i', i < nu ? 'geweest' : i === nu ? 'nu' : '')));
+}
+function decor(i){
+  document.documentElement.dataset.seizoen = seizoenVan(i);
+  $('decor').classList.toggle('autoloos', !!T.beurten[i].autoloos);
+}
+function vertel(kop, tekst, waarom = ''){
+  $('kop').textContent = kop;
+  $('tekst').textContent = tekst;
+  $('waarom').textContent = waarom;
+  scrollTo(0, 0);
+  if (fase !== 'start') $('kop').focus({preventScroll: true});
 }
 function toonBeurt(){
+  fase = 'kiezen';
   const g = T.beurten[s.beurt];
-  toon('spel');
+  $('einde').hidden = $('start').hidden = true;
+  $('spel').hidden = $('bediening').hidden = $('moment').hidden = false;
+  decor(s.beurt);
+  toonTellers(s.beurt);
   $('datum').textContent = datum(s.beurt);
-  $('beurt').textContent = `Beurt ${s.beurt + 1} van ${N}`;
-  $('kop').textContent = g.kop;
-  $('tekst').textContent = g.tekst;
-  $('rente').textContent = heel(s.rate);
-  tekenMeters();
-  $('kiezen').hidden = false;
-  $('gevolg').hidden = $('verder').hidden = true;
-  $('kop').focus({preventScroll: true});
+  $('draai').disabled = false; $('draai').classList.remove('vast');
+  $('actie').textContent = 'Zet de rente vast';
+  tekenPomp();
+  kies(0);
+  vertel(g.kop, g.tekst);
 }
-function besluit(d){
-  if (s.over || $('kiezen').hidden) return;
+function besluit(){
   const vorig = s, g = T.beurten[s.beurt];
-  s = stap(T, s, d);
-  $('kop').textContent = d ? `Jij ${d > 0 ? 'verhoogt' : 'verlaagt'} de rente naar ${heel(s.rate)}` : `Jij houdt de rente op ${heel(s.rate)}`;
-  const vergelijk = k => s[k] - vorig[k] >= 0.05 ? 'stijgt' : s[k] - vorig[k] <= -0.05 ? 'daalt' : 'blijft gelijk';
-  const [a, b] = [vergelijk('inf'), vergelijk('unm')];
-  $('tekst').textContent = a === b && a !== 'blijft gelijk' ? `De inflatie en de werkloosheid ${a === 'stijgt' ? 'stijgen' : 'dalen'} allebei.` : `De inflatie ${a} en de werkloosheid ${b}.`;
-  tekenMeters(vorig);
-  const o = s.oorzaken;
-  $('oorzaken').replaceChildren(
-    rij('Het nieuws', ...o.nieuws.map(plus)),
-    rij('Jouw rente, nu en vorige keer', ...o.rente.map(plus)),
-    rij('Verwachtingen en eerdere kwartalen', plus(s.inf - vorig.inf - o.nieuws[0] - o.rente[0]), plus(s.unm - vorig.unm - o.nieuws[1] - o.rente[1])));
-  $('les').textContent = g.les;
-  $('kiezen').hidden = true;
-  $('gevolg').hidden = $('verder').hidden = false;
-  $('verder').textContent = s.over ? 'Bekijk je score' : 'Volgend kwartaal';
-  scrollTo(0, 0);
-  $('kop').focus({preventScroll: true});
+  s = stap(T, s, keuze);
+  fase = 'gevolg';
+  $('draai').disabled = true; $('draai').classList.add('vast');
+  tekenPomp(vorig);
+  const richting = k => Math.round(s[k] * 10) - Math.round(vorig[k] * 10);
+  const a = richting('inf'), b = richting('unm'), woord = x => x > 0 ? 'stijgt' : x < 0 ? 'daalt' : 'blijft gelijk';
+  const kop = a && Math.sign(a) === Math.sign(b) ? `Prijzen en werkloosheid ${a > 0 ? 'stijgen' : 'dalen'}` : `Inflatie ${woord(a)}, werkloosheid ${woord(b)}`;
+  const plus = x => (x >= 0.05 ? '+' : '') + getal(x);
+  $('actie').textContent = s.over ? 'Bekijk je bon' : 'Volgend kwartaal';
+  vertel(kop.replace('Prijzen en', 'Inflatie en'), g.les, `Effect op de inflatie: nieuws ${plus(s.oorzaken.nieuws[0])}, jouw rente ${plus(s.oorzaken.rente[0])}.`);
 }
+
+/* ---------- Bon ---------- */
+// Rozet zoals op waardepapier: vaste lijnen, dus altijd dezelfde tekening
+$('lijnen').setAttribute('d', [[120, 47, 60], [190, 71, 95], [250, 83, 120]].map(([R, r, d]) => {
+  let p = '';
+  for (let i = 0; i <= 2600; i++) {
+    const t = i * 0.18, x = 430 + (R - r) * Math.cos(t) + d * Math.cos((R - r) / r * t), y = 170 + (R - r) * Math.sin(t) - d * Math.sin((R - r) / r * t);
+    p += (i ? 'L' : 'M') + x.toFixed(1) + ' ' + y.toFixed(1);
+  }
+  return p;
+}).join(''));
+// Kartelrand
+function kartel(){
+  const b = $('bon').offsetWidth, h = $('bon').offsetHeight;
+  if (!b) return;
+  const nx = Math.round(b / 15), ny = Math.round(h / 15), sx = b / nx, sy = h / ny, r = 4.5;
+  let p = 'M0 0';
+  for (let i = 0; i < nx; i++) p += `H${i * sx + sx / 2 - r}a${r} ${r} 0 0 0 ${2 * r} 0`;
+  p += `H${b}`;
+  for (let i = 0; i < ny; i++) p += `V${i * sy + sy / 2 - r}a${r} ${r} 0 0 0 0 ${2 * r}`;
+  p += `V${h}`;
+  for (let i = nx - 1; i >= 0; i--) p += `H${i * sx + sx / 2 + r}a${r} ${r} 0 0 0 ${-2 * r} 0`;
+  p += 'H0';
+  for (let i = ny - 1; i >= 0; i--) p += `V${i * sy + sy / 2 + r}a${r} ${r} 0 0 0 0 ${-2 * r}`;
+  $('bon').style.setProperty('--rand', `path("${p}Z")`);
+}
+new ResizeObserver(kartel).observe($('bon'));
+
 function toonEinde(){
-  toon('einde');
+  $('spel').hidden = true;
+  $('einde').hidden = false;
   const n = s.hist.length;
-  $('eindKop').textContent = s.ontslagen ? `Ontslagen in ${datum(n - 1)}` : 'Je hebt de oliecrisis overleefd!';
+  $('eindKop').textContent = s.ontslagen ? `${T.kort}, tot ${datum(n - 1).toLowerCase()}` : `${T.kort}, ${T.jaar} tot ${jaarVan(N - 1)}`;
+  $('stempel').textContent = s.ontslagen ? 'Ontslagen' : 'Overleefd';
   $('score').textContent = score(T, s);
-  $('hoogste').textContent = `van de ${T.hoogste} die je kunt halen`;
+  $('hoogste').textContent = `Hoogst mogelijk: ${T.hoogste}`;
   $('reeks').replaceChildren(...T.beurten.map((_, i) => {
-    const h = s.hist[i], woord = h ? {groen: 'goed', geel: 'matig', rood: 'slecht'}[h.oordeel] : 'niet gespeeld';
-    const li = el('li', h ? h.oordeel : 'leeg', h ? Math.round(h.trust) : '–');
-    li.setAttribute('aria-label', `${datum(i)}: ${woord}${h ? ', vertrouwen ' + Math.round(h.trust) : ''}`);
+    const h = s.hist[i], li = el('li', h ? h.oordeel : 'leeg');
+    li.append(el('b', '', h ? Math.round(h.trust) : '–'), datum(i).split(' ')[0], el('br'), String(jaarVan(i)));
     return li;
   }));
-  $('eindTekst').textContent = s.ontslagen ? `Het vertrouwen was op na ${n} van de ${N} kwartalen.` : `Je hield ${Math.round(s.trust)} van de 100 vertrouwen over.`;
-  const rijen = [];
-  for (const [jaar, e] of Object.entries(T.echt)) {
-    const h = s.hist.filter((_, i) => jaarVan(i) === +jaar);
-    for (const [k, naam] of [['inf', 'Inflatie'], ['unm', 'Werkloosheid']])
-      rijen.push(rij(`${naam} ${jaar}`, h.length ? pct(h.reduce((a, b) => a + b[k], 0) / h.length) : 'niet gehaald', pct(e[k])));
+  $('vergelijk').replaceChildren();
+  for (const [k, naam] of [['inf', 'Inflatie'], ['unm', 'Werkloosheid']]) for (const [jaar, e] of Object.entries(T.echt)) {
+    const h = s.hist.filter((_, i) => jaarVan(i) === +jaar), jij = h.length ? h.reduce((a, b) => a + b[k], 0) / h.length : null;
+    const rij = el('div', 'rij');
+    rij.append(el('h4', '', `${naam} in ${jaar}`));
+    for (const [wie, x, klasse] of [['Jij', jij, ''], ['Toen', e[k], 'toen']]) {
+      const staaf = el('div', 'staaf'), i = el('i', klasse);
+      i.style.width = x === null ? '0' : begrens(x, 0, 14) / 14 * 80 + '%';
+      staaf.append(i, x === null ? 'niet gehaald' : pct(x));
+      rij.append(el('span', '', wie), staaf);
+    }
+    $('vergelijk').append(rij);
   }
-  $('vergelijk').replaceChildren(...rijen);
+  scrollTo(0, 0);
   $('eindKop').focus({preventScroll: true});
 }
-function begin(){ s = start(T); toonBeurt(); }
 
-$('naam').textContent = T.naam;
-$('moeilijk').textContent = `Moeilijkheid: ${T.moeilijkheid} van 5`;
-$('inleiding').textContent = T.inleiding;
-$('doelen').textContent = `Doel: inflatie tot ${heel(T.goed.inf)} en werkloosheid tot ${heel(T.goed.unm)}. Lukt dat, dan stijgt het vertrouwen. Zit je erboven, dan daalt het. Bij 0 word je ontslagen.`;
-$('begin').textContent = `Begin in ${T.jaar}`;
+/* ---------- Begin ---------- */
+maakWielen($('inf'), [['', ...CIJFERS.slice(1), '−'], CIJFERS, CIJFERS], true);
+maakWielen($('unm'), [['', ...CIJFERS.slice(1), '−'], CIJFERS, CIJFERS], true);
+maakWielen($('jaar'), [CIJFERS, CIJFERS, CIJFERS, CIJFERS]);
+draaiWielen($('jaar'), [...String(new Date().getFullYear())].map(Number), '');
+requestAnimationFrame(() => setTimeout(() => draaiWielen($('jaar'), [...String(T.jaar)].map(Number), String(T.jaar)), 350));
+$('doelen').textContent = `Houd de inflatie onder ${heel(T.goed.inf)} en de werkloosheid onder ${heel(T.goed.unm)}.`;
 $('echt').textContent = T.verhaal;
 $('lessen').replaceChildren(...T.lessen.map(l => el('li', '', l)));
-$('bronnen').textContent = 'Echte cijfers: Parlement.com. Het spel is een vereenvoudiging: de rente en de gevolgen per kwartaal zijn bedacht.';
-$('keuzes').replaceChildren(...[-2, -1, 0, 1, 2].map(d => {
-  const b = el('button', '', d ? plus(d).replace(',0', '') : 'Gelijk');
-  b.setAttribute('aria-label', d ? `Rente ${Math.abs(d)} procentpunt ${d > 0 ? 'omhoog' : 'omlaag'}` : 'Rente gelijk houden');
-  b.onclick = () => besluit(d);
-  return b;
-}));
-$('begin').onclick = $('opnieuw').onclick = begin;
-$('verder').onclick = () => s.over ? toonEinde() : toonBeurt();
+$('actie').textContent = 'Begin';
+$('moment').hidden = true;
+$('actie').onclick = () => fase === 'kiezen' ? besluit() : fase === 'gevolg' && s.over ? toonEinde() : toonBeurt();
+$('opnieuw').onclick = () => { s = start(T); toonBeurt(); };
+decor(0);
+tekenPomp();
+vertel(T.naam, T.inleiding);
 </script>
 </body>
 </html>

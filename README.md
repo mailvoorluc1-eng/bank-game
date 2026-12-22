@@ -30,3 +30,7 @@ de rente doet en ziet daarna waardoor de cijfers veranderden.
   opnieuw uit als je iets aan het tijdperk verandert.
 - De echte jaarcijfers komen van Parlement.com. De rente en de kwartaaleffecten in
   het spel zijn bedacht.
+- Het beeld hoort bij het tijdperk: hier een benzinepomp uit 1973, met het vertrouwen
+  als tankmeter en een benzinebon als eindscherm. De lucht volgt de seizoenen.
+- De lettertypes (Barlow en Bowlby One) komen van Google Fonts. Zonder internet
+  gebruikt het spel gewone lettertypes.
