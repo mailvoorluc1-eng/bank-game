@@ -6,50 +6,248 @@
 <title>De Centrale Bankier</title>
 <meta name="claude:search" content="Economisch browserspel waarin je als president van een centrale bank elk kwartaal de rente kiest. Je ziet inflatie, werkloosheid en vertrouwen veranderen, krijgt krantenkoppen en probeert zo lang mogelijk niet ontslagen te worden.">
 <style>
-:root{--bg:#f4f1ea;--card:#fff;--ink:#1c2430;--muted:#687080;--accent:#1f5f8b;--good:#2e7d4f;--bad:#b23a3a;--line:#ddd8cc}
-@media (prefers-color-scheme:dark){:root{--bg:#141820;--card:#1e2430;--ink:#eceae4;--muted:#9aa3b2;--accent:#6fb3e0;--good:#6fcf97;--bad:#f08080;--line:#333b4a}}
+/* ---------- Tijdperken: alle kleuren en lettertypes per stijl ---------- */
+html{ /* 0: 2020–2022, nieuwssite */
+  color-scheme:light;
+  --bg:#fff;--card:#fff;--ink:#16191d;--muted:#565d66;--accent:#0b5394;--accent-ink:#fff;
+  --good:#1f6e42;--bad:#b3261e;--line:#d5d8dc;
+  --inf:#c2500f;--unm:#1f6fb5;--radius:0;--lijn:2;
+  --font:Arial,Helvetica,sans-serif;--kop:Georgia,"Times New Roman",serif;--label:var(--font)}
+html[data-tijdperk="1"]{ /* 2023–2026, dashboard */
+  color-scheme:dark;
+  --bg:#0d121c;--card:#161d2b;--ink:#eef2f8;--muted:#a5b1c4;--accent:#7db4ff;--accent-ink:#0b1524;
+  --good:#5fd39a;--bad:#ff938a;--line:#2b364a;
+  --inf:#e0702a;--unm:#3987e5;--radius:14px;--lijn:2.5;
+  --font:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--kop:var(--font)}
+html[data-tijdperk="2"]{ /* 2027–2031, neon en glas */
+  color-scheme:dark;
+  --bg:#0e0624;--card:rgba(23,13,51,.84);--ink:#f8f3ff;--muted:#c9b9ec;--accent:#ff8ad8;--accent-ink:#24062c;
+  --good:#6df5b5;--bad:#ff9db0;--line:#56408c;
+  --inf:#ff4a7d;--unm:#00a5cc;--radius:20px;--lijn:3;
+  --font:"Trebuchet MS","Avenir Next",system-ui,sans-serif;--kop:var(--font)}
+html[data-tijdperk="3"]{ /* vanaf 2032, hologram */
+  color-scheme:dark;
+  --bg:#020b12;--card:rgba(4,22,31,.88);--ink:#e4fbff;--muted:#9cd0dc;--accent:#6fe9ff;--accent-ink:#02141b;
+  --good:#7df5c4;--bad:#ffab8f;--line:#1d5a6b;
+  --inf:#d98a1f;--unm:#1a9fc4;--radius:4px;--lijn:2;
+  --font:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--kop:var(--font);
+  --label:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+
+/* ---------- Basis ---------- */
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
-main{max-width:620px;margin:auto;padding:20px 14px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:12px}
-@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+html{background:var(--bg)}
+body{margin:0;min-height:100vh;color:var(--ink);font:16px/1.5 var(--font);overflow-wrap:break-word}
+main{max-width:1080px;margin:auto;padding:16px 14px 40px;position:relative}
+.kolommen{display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}
+.kolom{display:grid;gap:12px;align-content:start;grid-template-columns:minmax(0,1fr)}
+@media (min-width:900px){.kolommen{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}.kolom{gap:16px}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:14px;min-width:0}
+header{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:0 16px}
+h1{margin:0;font:700 1.6rem/1.25 var(--kop)}
+h2{margin:0 0 8px;font:700 1rem/1.4 var(--font)}
+#datum{font:700 1.6rem/1.25 var(--label,var(--font));font-variant-numeric:tabular-nums;white-space:nowrap}
+.sub{color:var(--muted);margin:4px 0 14px}
+.stats{display:grid;grid-template:auto auto auto/repeat(3,minmax(0,1fr));gap:0 8px}
+.stats .card{text-align:center;padding:10px 4px;display:grid;grid-row:span 3;grid-template-rows:subgrid}
+.stats b{display:block;font-size:1.6rem;line-height:1.3;white-space:nowrap;font-variant-numeric:tabular-nums}
+.stats span,.stats small{color:var(--muted);font-size:.82rem;line-height:1.3}
+.good{color:var(--good)}.bad{color:var(--bad)}
+.stats .good::after,.stats .bad::after{content:" ✓";font-size:.9rem}.stats .bad::after{content:" ✗"}
+@media (max-width:480px){.stats .card{padding:10px 2px}.stats b{font-size:1.35rem}}
+@media (max-width:350px){.stats{column-gap:5px}.stats b{font-size:1.1rem}.stats .card>span,.stats small{font-size:.75rem}}
+.bar{height:10px;margin-top:6px;background:var(--line);border-radius:5px;overflow:hidden}.bar i{display:block;height:100%}
+input[type=range]{width:100%;height:36px;margin:4px 0 8px;accent-color:var(--accent)}
+button{font:inherit;font-weight:700;width:100%;min-height:46px;padding:10px 14px;border:1px solid transparent;border-radius:max(var(--radius),4px);background:var(--accent);color:var(--accent-ink);cursor:pointer}
+button.stil{background:transparent;color:var(--ink);border-color:var(--muted)}
+button:hover{filter:brightness(1.08)}
+:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+.tabel{max-height:290px;overflow:auto}
+table{width:100%;border-collapse:collapse;font-size:.88rem;font-variant-numeric:tabular-nums}
+td,th{text-align:right;padding:5px 4px;border-bottom:1px solid var(--line);white-space:nowrap}
+td:first-child,th:first-child{text-align:left}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+
+/* ---------- Nieuws ---------- */
+.nieuwskop{display:flex;justify-content:space-between;gap:10px;color:var(--muted);font:.85rem/1.4 var(--label,var(--font));margin-bottom:8px}
+.kopregel{margin:0;font:700 1.35rem/1.3 var(--kop)}
+.eerder{list-style:none;margin:12px 0 0;padding:0}
+.eerder li{border-top:1px solid var(--line);padding:8px 0;line-height:1.4}
+.eerder time{display:block;color:var(--muted);font:.8rem/1.4 var(--label,var(--font))}
+
+/* ---------- Grafiek ---------- */
+.legenda{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:.88rem;margin-bottom:6px}
+.legenda span{display:inline-flex;align-items:center;gap:6px}
+#grafiek{position:relative;min-height:230px;touch-action:pan-y}
+#grafiek svg,.legenda svg{display:block;overflow:visible}
+#grafiek text{fill:var(--muted);font:12px var(--label,var(--font))}
+#grafiek .naam{fill:var(--ink)}
+.raster{stroke:var(--line);stroke-width:1;opacity:.7}
+.doel{stroke:var(--muted);stroke-width:1.5;stroke-dasharray:2 4}
+.reeks{fill:none;stroke-width:var(--lijn);stroke-linejoin:round;stroke-linecap:round}
+.vlak{display:none;stroke:none;opacity:.14}
+.c-inf{stroke:var(--inf);fill:var(--inf)}.c-unm{stroke:var(--unm);fill:var(--unm)}
+.reeks.c-inf,.reeks.c-unm{fill:none}
+.reeks.c-unm{stroke-dasharray:7 4}
+.punt{stroke:var(--bg);stroke-width:2}
+.leeg{color:var(--muted);padding:70px 10px 0;text-align:center;margin:0}
+#tip{position:absolute;top:0;pointer-events:none;background:var(--bg);color:var(--ink);border:1px solid var(--muted);border-radius:6px;padding:6px 9px;font-size:.84rem;line-height:1.45;white-space:nowrap}
+#tip[hidden]{display:none}
+
+/* ---------- Schermvullende meldingen ---------- */
+dialog{width:100vw;height:100vh;height:100dvh;max-width:none;max-height:none;margin:0;border:0;padding:20px;background:var(--bg);color:var(--ink);overflow:auto}
+dialog[open]{display:flex}
+.midden{margin:auto;width:min(100%,460px);text-align:center}
+.midden .klein{color:var(--muted);font:1rem/1.4 var(--label,var(--font));margin:0}
+.groot{font:800 clamp(4.2rem,24vw,8rem)/1.05 var(--kop);margin:6px 0;font-variant-numeric:tabular-nums}
+.midden h2{font:700 1.5rem/1.3 var(--kop);margin:0 0 8px}
+.midden p{margin:0 0 20px}
+.midden button+button{margin-top:10px}
+.cijfers{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:0 0 20px}
+.cijfers div{border:1px solid var(--line);border-radius:var(--radius);padding:8px 4px}
+.cijfers div:last-child{grid-column:1/-1}
+.cijfers dt{color:var(--muted);font-size:.82rem}.cijfers dd{margin:0;font-weight:700;font-size:1.15rem}
+
+/* ---------- 0: nieuwssite ---------- */
+html[data-tijdperk="0"] header{border-top:5px solid var(--ink);border-bottom:1px solid var(--ink);padding:10px 0}
+html[data-tijdperk="0"] .sub{margin-top:10px}
+html[data-tijdperk="0"] h1{font-size:1.9rem}
+html[data-tijdperk="0"] #datum{font-size:1.2rem}
+html[data-tijdperk="0"] .kolom>.card{border-width:1px 0 0;padding:12px 0}
+html[data-tijdperk="0"] .kolom>.nieuws{border-top:3px solid var(--ink)}
+html[data-tijdperk="0"] .kopregel{font-size:1.75rem;line-height:1.2}
+html[data-tijdperk="0"] .eerder li{font-family:var(--kop)}
+
+/* ---------- 1: dashboard ---------- */
+html[data-tijdperk="1"] .card{box-shadow:0 6px 20px rgba(0,0,0,.25);animation:op .45s ease-out backwards}
+html[data-tijdperk="1"] .kolom>:nth-child(2){animation-delay:.07s}
+html[data-tijdperk="1"] .kolom>:nth-child(3){animation-delay:.14s}
+html[data-tijdperk="1"] .kolom>:nth-child(4){animation-delay:.21s}
+html[data-tijdperk="1"] .bar i,html[data-tijdperk="2"] .bar i,html[data-tijdperk="3"] .bar i{transition:width .6s ease}
+html[data-tijdperk="1"] .vlak,html[data-tijdperk="2"] .vlak{display:block}
+html[data-tijdperk="1"] .kopregel{animation:op .4s ease-out}
+@keyframes op{from{opacity:0;transform:translateY(12px)}}
+
+/* ---------- 2: neon en glas ---------- */
+html[data-tijdperk="2"] body::before,html[data-tijdperk="2"] dialog::before{content:"";position:fixed;inset:0;z-index:-1;background:radial-gradient(60vmax 50vmax at 0 5%,#6b1470 0,transparent 70%),radial-gradient(60vmax 60vmax at 100% 60%,#0c4a7c 0,transparent 70%)}
+html[data-tijdperk="2"] .groot{filter:drop-shadow(0 0 22px rgba(255,74,125,.7))}
+html[data-tijdperk="2"] .card{-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-color:#7c5cc4;box-shadow:0 0 18px rgba(214,70,220,.2),inset 0 1px 0 rgba(255,255,255,.16)}
+html[data-tijdperk="2"] button:not(.stil){box-shadow:0 0 18px rgba(255,110,210,.45)}
+html[data-tijdperk="2"] .reeks.c-inf{filter:drop-shadow(0 0 5px var(--inf))}
+html[data-tijdperk="2"] .reeks.c-unm{filter:drop-shadow(0 0 5px var(--unm))}
+.live{color:var(--ink);font-weight:700}
+.live::before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;background:#ff4a7d;margin-right:7px;animation:knipper 1.6s infinite}
+@keyframes knipper{50%{opacity:.25}}
+.feed{list-style:none;margin:0;padding:0}
+.feed li{padding:9px 0 9px 14px;border-left:2px solid #7c5cc4;line-height:1.4}
+.feed li:first-child{border-left:4px solid var(--accent);padding-left:12px;font-weight:700;font-size:1.15rem;animation:schuif .5s ease-out}
+.feed time{display:block;font-weight:400;color:var(--muted);font-size:.82rem}
+@keyframes schuif{from{opacity:0;transform:translateX(-24px)}}
+
+/* ---------- 3: hologram ---------- */
+html[data-tijdperk="3"] body,html[data-tijdperk="3"] dialog{background:linear-gradient(rgba(60,200,230,.07) 1px,transparent 1px) 0 0/100% 32px,linear-gradient(90deg,rgba(60,200,230,.07) 1px,transparent 1px) 0 0/32px 100%,var(--bg)}
+html[data-tijdperk="3"] .groot{filter:drop-shadow(0 0 20px rgba(70,215,245,.7))}
+html[data-tijdperk="3"] .card,html[data-tijdperk="3"] .cijfers div{border-color:#3fb9d4;box-shadow:0 0 14px rgba(70,215,245,.28),inset 0 0 22px rgba(70,215,245,.07)}
+html[data-tijdperk="3"] h1,html[data-tijdperk="3"] #datum{font-weight:600}
+html[data-tijdperk="3"] button:not(.stil){background:#06303d;color:var(--ink);border-color:var(--accent);box-shadow:0 0 16px rgba(70,215,245,.4)}
+html[data-tijdperk="3"] .reeks.c-inf{filter:drop-shadow(0 0 3px var(--inf)) drop-shadow(0 0 9px var(--inf))}
+html[data-tijdperk="3"] .reeks.c-unm{filter:drop-shadow(0 0 3px var(--unm)) drop-shadow(0 0 9px var(--unm))}
+.gesprek{display:grid;grid-template-columns:56px minmax(0,1fr);gap:14px;align-items:start}
+.robot{width:56px;color:var(--accent);filter:drop-shadow(0 0 6px rgba(70,215,245,.7));animation:zweef 4s ease-in-out infinite}
+@keyframes zweef{50%{transform:translateY(-5px)}}
+.ballon{position:relative;border:1px solid #3fb9d4;border-radius:4px 14px 14px;padding:10px 12px;background:#062029;margin:0 0 10px;line-height:1.45}
+.ballon:first-child::before{content:"";position:absolute;left:-7px;top:14px;width:12px;height:12px;background:#062029;border:solid #3fb9d4;border-width:0 0 1px 1px;transform:rotate(45deg)}
+.ballon.nu{font-size:1.15rem;font-weight:600}
+.ballon:last-child{margin-bottom:0}
+.woord{animation:verschijn .2s ease-out backwards}
+@keyframes verschijn{from{opacity:0}}
+
+.midden>*{animation:op .6s ease-out backwards}
+.midden>:nth-child(2){animation-delay:.15s}.midden>:nth-child(n+3){animation-delay:.3s}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
 </style>
 </head>
 <body>
 <main>
+<!-- TESTKNOP BEGIN: tijdelijk. Verwijder alles tot en met "TESTKNOP EINDE" om de knoppen weg te halen. -->
+<div id="test"><span>Test: spring naar</span><button>2020</button><button>2023</button><button>2027</button><button>2032</button></div>
 <style>
-h1{margin:0;font-size:1.6rem}.sub{color:var(--muted);margin:0 0 14px}
-.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.stats .card{text-align:center;padding:10px 4px}
-.stats b{display:block;font-size:1.7rem}.stats span,.stats small{color:var(--muted);font-size:.8rem}
-.good{color:var(--good)}.bad{color:var(--bad)}
-.bar{height:10px;background:var(--line);border-radius:5px;overflow:hidden}.bar i{display:block;height:100%}
-#news{font-family:Georgia,serif;font-size:1.2rem;font-weight:bold}
-input[type=range]{width:100%;accent-color:var(--accent)}
-button{font:inherit;font-weight:600;width:100%;padding:11px;border:0;border-radius:8px;background:var(--accent);color:var(--card);cursor:pointer}
-table{width:100%;border-collapse:collapse;font-size:.9rem;font-variant-numeric:tabular-nums}
-td,th{text-align:right;padding:3px 4px;border-bottom:1px solid var(--line)}
+#test{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-bottom:14px;padding:8px;border:2px dashed #8a6d00;background:#fff3c4;color:#3d3000;font:14px/1.3 Arial,sans-serif}
+#test span{flex:1 0 100%}
+#test button{width:auto;flex:1 0 50px;min-height:40px;padding:6px;border-radius:4px;background:#3d3000!important;color:#fff!important;border:0;box-shadow:none!important}
 </style>
-<h1>De Centrale Bankier</h1>
+<script>
+document.querySelectorAll('#test button').forEach((knop, i) => knop.onclick = () => {
+  // Een automatische speler speelt tot het begin van het tijdperk, met het echte model.
+  const doel = (TIJDPERKEN[i].vanaf - 2020) * 4 + 1;
+  do {
+    s = start(); log = [bericht(s)];
+    while (s.q < doel && !s.over) {
+      const r = s.exp + 1 + 1.5 * (s.exp - 2) - (s.unm - 4);
+      s = stap(s, Math.min(15, Math.max(0, Math.round(r * 4) / 4)));
+      log.push(bericht(s));
+    }
+  } while (s.over);
+  $('rate').value = s.rate;
+  tijdperk = -1; teken();
+  if (i) toonOvergang(i);
+});
+</script>
+<!-- TESTKNOP EINDE -->
+<header><h1>De Centrale Bankier</h1><div id="datum"></div></header>
 <p class="sub">Doel: inflatie rond 2%, werkloosheid laag. Is het vertrouwen op, dan word je ontslagen.</p>
-<div class="stats">
-  <div class="card"><span>Inflatie</span><b id="inf"></b><small>doel 2%</small></div>
-  <div class="card"><span>Werkloosheid</span><b id="unm"></b><small>natuurlijk 4%</small></div>
-  <div class="card"><span>Verwachte inflatie</span><b id="exp"></b><small>volgens burgers</small></div>
+<div class="sr" id="omroep" aria-live="polite"></div>
+<div class="kolommen">
+<div class="kolom">
+  <div class="stats">
+    <div class="card"><span>Inflatie</span><b id="inf"></b><small>doel 2%</small></div>
+    <div class="card"><span>Werkloosheid</span><b id="unm"></b><small>natuurlijk 4%</small></div>
+    <div class="card"><span>Verwachte inflatie</span><b id="exp"></b><small>volgens burgers</small></div>
+  </div>
+  <div class="card">
+    <div>Vertrouwen: <b id="trustTxt"></b></div>
+    <div class="bar"><i id="trustBar"></i></div>
+  </div>
+  <div class="card nieuws" id="news"></div>
+  <div class="card">
+    <label for="rate">Jouw beleidsrente: <b id="rateTxt"></b></label>
+    <input id="rate" type="range" min="0" max="15" step="0.25">
+    <button id="go"></button>
+  </div>
 </div>
-<div class="card">
-  <div>Vertrouwen: <b id="trustTxt"></b></div>
-  <div class="bar"><i id="trustBar"></i></div>
+<div class="kolom">
+  <div class="card">
+    <h2>Inflatie en werkloosheid</h2>
+    <div class="legenda">
+      <span><svg width="26" height="10" aria-hidden="true"><path class="reeks c-inf" d="M1 5H25"/></svg>Inflatie</span>
+      <span><svg width="26" height="10" aria-hidden="true"><path class="reeks c-unm" d="M1 5H25"/></svg>Werkloosheid</span>
+      <span><svg width="26" height="10" aria-hidden="true"><path class="doel" d="M1 5H25"/></svg>Inflatiedoel 2%</span>
+    </div>
+    <div id="grafiek" tabindex="0" role="group" aria-label="Lijngrafiek van inflatie en werkloosheid per kwartaal. Gebruik de pijltjestoetsen voor de waarden; alle cijfers staan ook in de tabel hieronder."><div id="plot"></div><div id="tip" hidden></div></div>
+  </div>
+  <div class="card">
+    <h2>Jouw kwartalen</h2>
+    <div class="tabel" tabindex="0" role="region" aria-label="Tabel met alle kwartalen">
+    <table><thead><tr><th>Kwartaal</th><th>Rente</th><th>Inflatie</th><th>Werkl.</th><th>Vertr.</th></tr></thead><tbody id="hist"></tbody></table>
+    </div>
+  </div>
 </div>
-<div class="card"><div id="quarter" class="sub" style="margin:0"></div><div id="news" aria-live="polite"></div></div>
-<div class="card">
-  <label for="rate">Jouw beleidsrente: <b id="rateTxt"></b></label>
-  <input id="rate" type="range" min="0" max="15" step="0.25">
-  <button id="go"></button>
 </div>
-<div class="card">
-  <table><thead><tr><th>Kwartaal</th><th>Rente</th><th>Inflatie</th><th>Werkl.</th><th>Vertr.</th></tr></thead><tbody id="hist"></tbody></table>
-</div>
+<dialog id="overgang" aria-labelledby="ovNaam"><div class="midden">
+  <p class="klein">Een nieuw tijdperk begint</p>
+  <div class="groot" id="ovJaar"></div>
+  <h2 id="ovNaam"></h2>
+  <p id="ovTekst"></p>
+  <button id="ovKnop" autofocus></button>
+</div></dialog>
+<dialog id="einde" aria-labelledby="eindTitel"><div class="midden">
+  <p class="klein">Ontslagen in</p>
+  <div class="groot" id="eindJaar"></div>
+  <h2 id="eindTitel"></h2>
+  <p id="eindTekst"></p>
+  <dl class="cijfers"><div><dt>Inflatie</dt><dd id="eindInf"></dd></div><div><dt>Werkloosheid</dt><dd id="eindUnm"></dd></div><div><dt>Volgehouden</dt><dd id="eindTijd"></dd></div></dl>
+  <button id="opnieuw" autofocus>Opnieuw spelen in 2020</button>
+  <button id="terugkijken" class="stil">Grafiek terugkijken</button>
+</div></dialog>
 <script id="model">
 // Het economische model. Alle getallen hieronder kun je zelf aanpassen.
 const DOEL = 2, U_NAT = 4, R_NEUTRAAL = 1;
@@ -90,36 +288,298 @@ function stap(s, rente, toeval = Math.random){
     hist:[[s.q, rente, inf, unm, trust], ...s.hist]};
 }
 </script>
+<script id="tijdperken">
+// Vormgeving en teksten per tijdperk. Dit verandert niets aan het model.
+const TIJDPERKEN = [
+  {vanaf:2020, naam:"Het krantentijdperk", tekst:"Het nieuws leest u op de voorpagina."},
+  {vanaf:2023, naam:"Het dashboardtijdperk", tekst:"De krant maakt plaats voor schermen. Je volgt de economie nu op een donker dashboard."},
+  {vanaf:2027, naam:"Het neontijdperk", tekst:"Glas, licht en snelheid. Het nieuws komt nu binnen als livefeed."},
+  {vanaf:2032, naam:"Het hologramtijdperk", tekst:"De schermen zijn verdwenen. AI-assistent Aura leest je voortaan het nieuws voor."}
+];
+// Links de kop uit het model, rechts de versies voor 2023, 2027 en 2032. Vóór 2023 staat de kop er letterlijk.
+const KOPPEN = {
+  "U bent aangesteld als president van de centrale bank": [
+    "Nieuwe bankpresident ingelogd: het dashboard is van u",
+    "Nieuwe bankpresident live: heel het land kijkt mee",
+    "Welkom, president. De centrale bank luistert naar uw stem"],
+  "Olieprijs schiet omhoog: tanken en stoken fors duurder": [
+    "Olieprijs piekt: energiekosten kleuren alle grafieken rood",
+    "Olieschok! Laatste benzinerijders betalen de hoofdprijs",
+    "Olie is schaars geworden. Alles wat ervan gemaakt wordt, is nu fors duurder"],
+  "Beurskrach! Consumenten houden de hand op de knip": [
+    "Beursapps kleuren dieprood: consument stopt met uitgeven",
+    "Flitskrach! Handelsbots dumpen alles, kopers haken af",
+    "De beurs is in een oogwenk ingestort. Huishoudens geven bijna niets meer uit"],
+  "Containerschepen vast: tekorten in de winkels": [
+    "Trackingkaart toont file van containerschepen: schappen leeg",
+    "Zelfvarende schepen liggen stil: tekorten in heel het land",
+    "De vrachtroutes zijn geblokkeerd. Er zijn tekorten, en de prijzen stijgen"],
+  "Kabinet strooit met geld: bestedingen stijgen": [
+    "Kabinet stort toeslag op elke rekening: pinbetalingen pieken",
+    "Kabinet stuurt iedereen digitaal geld: winkels draaien overuren",
+    "Het kabinet heeft elk huishouden extra tegoed gegeven. De bestedingen stijgen snel"],
+  "Gasprijs keldert: energierekening omlaag": [
+    "Slimme meters juichen: gasprijs keldert",
+    "Energie spotgoedkoop: gasprijs in vrije val",
+    "Goed nieuws: de gasprijs is gekelderd. Energie kost huishoudens veel minder"],
+  "Export stort in door handelsruzie": [
+    "Handelsruzie escaleert: exportcijfers duiken omlaag",
+    "Digitale grenzen dicht: export stort in door handelsruzie",
+    "Handelsblokken sluiten hun grenzen. Onze export is ingestort"],
+  "Boodschappen onbetaalbaar: ‘Waar is de centrale bank?’": [
+    "Kassabon van honderd euro gaat viraal: ‘Waar is de centrale bank?’",
+    "#Onbetaalbaar trending: ‘Waar is de centrale bank?’",
+    "Burgers kunnen hun boodschappen niet meer betalen. Ze vragen waar u blijft"],
+  "Prijzen dalen: kopers stellen aankopen uit": [
+    "Prijsvergelijkers zien alles dalen: kopers wachten af",
+    "Morgen goedkoper? Kopers laten winkelmandjes vol staan",
+    "De prijzen dalen. Kopers wachten liever tot morgen, en dat remt de economie"],
+  "Massaontslagen: woede over uw renteknop": [
+    "Ontslaggolf in beeld: woede over uw renteknop",
+    "Massaontslagen live: protest voor de deur van de bank",
+    "Massaontslagen gemeld. De menigte buiten is boos over uw rentebesluit"],
+  "Vakbonden eisen hogere lonen om inflatie": [
+    "Online petitie breekt records: vakbonden eisen hoger loon",
+    "Vakbonden zetten steden stil: ‘Loon omhoog, prijzen stijgen!’",
+    "De vakbonden eisen hogere lonen, omdat de prijzen te snel stijgen"],
+  "Bedrijven zetten de rem op nieuwe banen": [
+    "Vacaturesites lopen leeg: bedrijven stoppen met werven",
+    "Vacaturefeed valt stil: bedrijven nemen niemand aan",
+    "Bedrijven maken nauwelijks nieuwe banen. Werk vinden wordt moeilijker"],
+  "Inflatie erg laag: economen vrezen deflatie": [
+    "Inflatiemeter bijna op nul: economen vrezen deflatie",
+    "Deflatie-alarm: prijzen staan bijna stil",
+    "De inflatie is erg laag. Economen waarschuwen voor deflatie"],
+  "Rust in de economie: ‘De bankpresident doet het prima’": [
+    "Alle seinen op groen: ‘De bankpresident doet het prima’",
+    "Goede vibes in de feed: ‘Deze bankpresident snapt het’",
+    "Alles is rustig, president. De burgers vinden dat u het prima doet"],
+  "ontslagen": [
+    "Toegang ingetrokken: bankpresident ontslagen",
+    "Breaking: bankpresident de laan uitgestuurd!",
+    "Het spijt me, president. Uw toegang is ingetrokken: u bent ontslagen"]
+};
+const ONTSLAG_KRANT = "Bankpresident de laan uitgestuurd!";
+</script>
 <script>
 const $ = id => document.getElementById(id);
-const pct = x => x.toFixed(1).replace('.', ',') + '%';
-let s;
+const pct = x => x.toFixed(1).replace(/^-0\.0$/, '0.0').replace('.', ',') + '%';
+const pct2 = x => (+x).toFixed(2).replace('.', ',') + '%';
+const jaarVan = q => 2020 + Math.floor((q - 1) / 4);
+const datum = q => jaarVan(q) + ' K' + ((q - 1) % 4 + 1);
+const tijdperkVan = q => TIJDPERKEN.findLastIndex(t => jaarVan(q) >= t.vanaf);
+const nuQ = () => s.over ? s.q - 1 : s.q; // na ontslag blijft de klok staan
+const bericht = s => ({q: s.over ? s.q - 1 : s.q, kop: s.news});
+const rustig = matchMedia('(prefers-reduced-motion:reduce)');
+let s, log = [], tijdperk = -1, vorig = {};
+
+function el(tag, klasse, ...inhoud){
+  const e = document.createElement(tag);
+  if (klasse) e.className = klasse;
+  e.append(...inhoud);
+  return e;
+}
+function kopTekst(kop, q){
+  const t = tijdperkVan(q);
+  return t > 0 && KOPPEN[kop] ? KOPPEN[kop][t - 1] : kop === 'ontslagen' ? ONTSLAG_KRANT : kop;
+}
+
+function tekenNieuws(){
+  const items = [...log].reverse().map(b => ({tijd: datum(b.q), tekst: kopTekst(b.kop, b.q)}));
+  if (s.over) items.unshift({tijd: datum(nuQ()), tekst: kopTekst('ontslagen', nuQ())});
+  const [nu, ...eerder] = items, vak = $('news');
+  $('omroep').textContent = nu.tijd + ': ' + nu.tekst;
+  const regel = i => el('li', '', el('time', '', i.tijd), i.tekst);
+  const balk = (links, rechts, klasse = '') => el('div', 'nieuwskop', el('span', klasse, links), el('span', '', rechts));
+  if (tijdperk < 2) {
+    vak.replaceChildren(balk(tijdperk ? 'Nieuwsoverzicht' : 'Voorpagina | Economie', nu.tijd), el('p', 'kopregel', nu.tekst));
+    if (eerder.length) vak.append(el('ul', 'eerder', ...eerder.slice(0, 2).map(regel)));
+  } else if (tijdperk === 2) {
+    vak.replaceChildren(balk('Livefeed', nu.tijd, 'live'), el('ul', 'feed', ...items.slice(0, 5).map(regel)));
+  } else {
+    let n = 0;
+    const lees = (tekst, klasse) => el('p', 'ballon ' + klasse, ...tekst.split(' ').flatMap(w => {
+      const woord = el('span', 'woord', w);
+      woord.style.animationDelay = (n++ * 0.09) + 's';
+      return [woord, ' '];
+    }));
+    const robot = el('div', 'robot');
+    robot.innerHTML = '<svg viewBox="0 0 56 60" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M28 11V4"/><circle cx="28" cy="4" r="2" fill="currentColor"/><rect x="8" y="11" width="40" height="32" rx="12"/><circle cx="20" cy="26" r="3" fill="currentColor"/><circle cx="36" cy="26" r="3" fill="currentColor"/><path d="M21 35q7 4 14 0M3 23v9M53 23v9M16 50h24M21 56h14"/></svg>';
+    const cijfers = s.hist.length ? `De inflatie is ${pct(s.inf)} en de werkloosheid ${pct(s.unm)}. Het vertrouwen staat op ${Math.round(s.trust)} van 100.` : 'Kies uw eerste rente. Ik houd de cijfers voor u bij.';
+    const ballonnen = el('div', '', lees(nu.tekst + '.', 'nu'), lees(cijfers, ''));
+    vak.replaceChildren(balk('Aura, uw AI-assistent', nu.tijd), el('div', 'gesprek', robot, ballonnen));
+  }
+}
+
+// Laat een getal oplopen (vanaf het dashboardtijdperk)
+function toonGetal(id, waarde){
+  const e = $(id), van = vorig[id] ?? waarde;
+  vorig[id] = waarde;
+  const beurt = e.beurt = {};
+  e.textContent = pct(waarde);
+  if (tijdperk < 1 || van === waarde || rustig.matches) return;
+  const t0 = performance.now();
+  const tik = t => {
+    if (e.beurt !== beurt) return;
+    const p = Math.min(1, Math.max(0, (t - t0) / 600));
+    e.textContent = pct(van + (waarde - van) * (1 - (1 - p) ** 3));
+    if (p < 1) requestAnimationFrame(tik);
+  };
+  requestAnimationFrame(tik);
+}
+
+/* ---------- Grafiek ---------- */
+let assen = null, gekozen = -1;
+// Vloeiende lijn die nooit voorbij de echte waarden schiet (monotone kromme)
+function lijnPad(p, vloeiend){
+  if (!vloeiend || p.length < 3) return 'M' + p.map(a => a.join(' ')).join('L');
+  const h = [], d = [], n = p.length;
+  for (let i = 0; i < n - 1; i++) { h[i] = p[i+1][0] - p[i][0]; d[i] = (p[i+1][1] - p[i][1]) / h[i]; }
+  const m = p.map((_, i) => i === 0 ? d[0] : i === n - 1 ? d[n-2] : d[i-1] * d[i] <= 0 ? 0 : 2 * d[i-1] * d[i] / (d[i-1] + d[i]));
+  let pad = 'M' + p[0].join(' ');
+  for (let i = 0; i < n - 1; i++)
+    pad += `C${p[i][0] + h[i]/3} ${p[i][1] + m[i]*h[i]/3} ${p[i+1][0] - h[i]/3} ${p[i+1][1] - m[i+1]*h[i]/3} ${p[i+1][0]} ${p[i+1][1]}`;
+  return pad;
+}
+function tekenGrafiek(){
+  $('tip').hidden = true; gekozen = -1;
+  const data = [...s.hist].reverse();
+  if (!data.length) {
+    assen = null;
+    $('plot').replaceChildren(el('p', 'leeg', 'Neem je eerste rentebesluit. Daarna verschijnen hier de lijnen.'));
+    return;
+  }
+  const B = $('grafiek').clientWidth, H = 230, L = 38, R = tijdperk === 3 ? 72 : 58, T = 10, O = 26;
+  if (!B) return;
+  const alle = data.flatMap(d => [d[2], d[3]]);
+  const bereik = Math.max(6, ...alle) - Math.min(0, ...alle);
+  const st = [1, 2, 5, 10, 20, 50].find(x => bereik / x <= 6) || 100;
+  const min = Math.floor(Math.min(0, ...alle) / st) * st, max = Math.ceil(Math.max(6, ...alle) / st) * st;
+  const n = data.length;
+  const x = i => n === 1 ? L + (B - L - R) / 2 : L + i / (n - 1) * (B - L - R);
+  const y = v => T + (max - v) / (max - min) * (H - T - O);
+  let svg = '';
+  for (let v = min; v <= max; v += st)
+    svg += `<path class="raster" d="M${L} ${y(v)}H${B - R}"/><text x="${L - 6}" y="${y(v) + 4}" text-anchor="end">${v}%</text>`;
+  // Jaartallen: bij weinig data per kwartaal, anders per zoveel jaar
+  if (n < 5) data.forEach((d, i) => { if (n < 3 || B > 420 || i === 0 || i === n - 1) svg += `<text x="${x(i)}" y="${H - 6}" text-anchor="middle">${datum(d[0])}</text>`; });
+  else {
+    const jaren = Math.ceil(n / 4), om = [1, 2, 5, 10, 20, 50].find(k => jaren / k <= (B - L - R) / 48) || 100;
+    data.forEach((d, i) => { if (d[0] % 4 === 1 && (jaarVan(d[0]) - 2020) % om === 0) svg += `<path class="raster" d="M${x(i)} ${H - O}v5"/><text x="${x(i)}" y="${H - 6}" text-anchor="middle">${jaarVan(d[0])}</text>`; });
+  }
+  svg += `<path class="doel" d="M${L} ${y(DOEL)}H${B - R}"/>`;
+  const pInf = data.map((d, i) => [x(i), y(d[2])]), pUnm = data.map((d, i) => [x(i), y(d[3])]);
+  for (const [k, p] of [['unm', pUnm], ['inf', pInf]]) {
+    const pad = lijnPad(p, tijdperk > 0);
+    if (n > 1) svg += `<path class="vlak c-${k}" d="${pad}L${x(n-1)} ${y(0)}L${x(0)} ${y(0)}Z"/><path class="reeks c-${k}" d="${pad}"/>`;
+  }
+  svg += `<path id="kruis" class="doel" d="" style="stroke-dasharray:none"/>`;
+  const [ex, yi] = pInf[n-1], yu = pUnm[n-1][1];
+  svg += `<rect class="punt c-unm" style="stroke:var(--bg)" x="${ex-5}" y="${yu-5}" width="10" height="10"/><circle class="punt c-inf" style="stroke:var(--bg)" cx="${ex}" cy="${yi}" r="5.5"/>`;
+  // Namen naast de lijnen, nooit over elkaar heen
+  let li = yi, lu = yu;
+  if (Math.abs(li - lu) < 15) { const m = (li + lu) / 2, r = yi <= yu ? 1 : -1; li = m - 7.5 * r; lu = m + 7.5 * r; }
+  const omlaag = Math.max(0, T - Math.min(li, lu)), omhoog = Math.max(0, Math.max(li, lu) - (H - O));
+  li += omlaag - omhoog; lu += omlaag - omhoog;
+  svg += `<text class="naam" x="${ex + 11}" y="${li + 4}">Inflatie</text><text class="naam" x="${ex + 11}" y="${lu + 4}">Werkl.</text>`;
+  $('plot').innerHTML = `<svg width="${B}" height="${H}" aria-hidden="true">${svg}</svg>`;
+  assen = {data, x, n, B, T, onder: H - O};
+}
+function kies(i){
+  if (!assen) return;
+  gekozen = Math.min(assen.n - 1, Math.max(0, i));
+  const d = assen.data[gekozen], px = assen.x(gekozen), tip = $('tip');
+  $('kruis').setAttribute('d', `M${px} ${assen.T}V${assen.onder}`);
+  tip.replaceChildren(el('div', '', datum(d[0])), el('div', '', el('b', '', pct(d[2])), ' inflatie'), el('div', '', el('b', '', pct(d[3])), ' werkloosheid'));
+  tip.hidden = false;
+  tip.style.left = Math.max(0, px + 12 + tip.offsetWidth > assen.B ? px - 12 - tip.offsetWidth : px + 12) + 'px';
+}
+function verbergTip(){ $('tip').hidden = true; $('kruis')?.setAttribute('d', ''); gekozen = -1; }
+$('grafiek').onpointermove = $('grafiek').onpointerdown = e => {
+  if (!assen) return;
+  const px = e.clientX - $('grafiek').getBoundingClientRect().left;
+  kies(assen.n === 1 ? 0 : Math.round((px - assen.x(0)) / (assen.x(assen.n - 1) - assen.x(0)) * (assen.n - 1)));
+};
+$('grafiek').onpointerleave = $('grafiek').onblur = verbergTip;
+$('grafiek').onkeydown = e => {
+  const stapje = {ArrowLeft: -1, ArrowRight: 1}[e.key];
+  if (!stapje || !assen) return;
+  e.preventDefault();
+  kies(gekozen < 0 ? assen.n - 1 : gekozen + stapje);
+  const d = assen.data[gekozen];
+  $('omroep').textContent = `${datum(d[0])}: inflatie ${pct(d[2])}, werkloosheid ${pct(d[3])}`;
+};
+
+/* ---------- Scherm ---------- */
 function teken(){
-  $('inf').textContent = pct(s.inf); $('inf').className = Math.abs(s.inf - DOEL) <= 1 ? 'good' : 'bad';
-  $('unm').textContent = pct(s.unm); $('unm').className = s.unm <= 5 ? 'good' : 'bad';
-  $('exp').textContent = pct(s.exp);
+  const nieuw = tijdperkVan(nuQ()), overgang = tijdperk >= 0 && nieuw > tijdperk;
+  tijdperk = nieuw;
+  document.documentElement.dataset.tijdperk = tijdperk;
+  const infGoed = Math.abs(s.inf - DOEL) <= 1, unmGoed = s.unm <= 5;
+  toonGetal('inf', s.inf); $('inf').className = infGoed ? 'good' : 'bad';
+  toonGetal('unm', s.unm); $('unm').className = unmGoed ? 'good' : 'bad';
+  toonGetal('exp', s.exp);
   $('trustTxt').textContent = Math.round(s.trust) + ' / 100';
   $('trustBar').style.width = s.trust + '%';
   $('trustBar').style.background = s.trust > 35 ? 'var(--good)' : 'var(--bad)';
-  $('quarter').textContent = s.over ? 'Ontslagen na ' + (s.q - 1) + ' kwartalen' : 'Kwartaal ' + s.q;
-  $('news').textContent = s.over ? 'Bankpresident de laan uitgestuurd! (Laatste nieuws: ' + s.news + ')' : s.news;
+  $('datum').textContent = datum(nuQ());
   $('rate').disabled = s.over;
-  $('go').textContent = s.over ? 'Opnieuw spelen' : 'Rentebesluit nemen';
+  $('go').textContent = s.over ? 'Opnieuw spelen in 2020' : 'Rentebesluit nemen';
   $('rateTxt').textContent = pct2($('rate').value);
-  $('hist').innerHTML = s.hist.map(h => `<tr><td>${h[0]}</td><td>${pct2(h[1])}</td><td>${pct(h[2])}</td><td>${pct(h[3])}</td><td>${Math.round(h[4])}</td></tr>`).join('');
+  $('hist').innerHTML = s.hist.map(h => `<tr><td>${datum(h[0])}</td><td>${pct2(h[1])}</td><td>${pct(h[2])}</td><td>${pct(h[3])}</td><td>${Math.round(h[4])}</td></tr>`).join('');
+  tekenNieuws();
+  tekenGrafiek();
+  if (s.over) toonEinde();
+  else if (overgang) toonOvergang(tijdperk);
 }
-function pct2(x){ return (+x).toFixed(2).replace('.', ',') + '%'; }
+function toonOvergang(i){
+  const t = TIJDPERKEN[i];
+  $('ovJaar').textContent = t.vanaf;
+  $('ovNaam').textContent = t.naam;
+  $('ovTekst').textContent = t.tekst;
+  $('ovKnop').textContent = 'Verder in ' + t.vanaf;
+  $('overgang').showModal();
+}
+function toonEinde(){
+  const n = s.q - 1, jaren = Math.floor(n / 4), rest = n % 4;
+  const kwartalen = k => k + (k === 1 ? ' kwartaal' : ' kwartalen');
+  $('eindJaar').textContent = jaarVan(n);
+  $('eindTitel').textContent = kopTekst('ontslagen', n);
+  $('eindTekst').textContent = `Het vertrouwen was op in ${datum(n)}. Laatste nieuws: ${kopTekst(s.news, n)}` + (tijdperkVan(n) === 3 ? '.' : '');
+  $('eindInf').textContent = pct(s.inf);
+  $('eindUnm').textContent = pct(s.unm);
+  $('eindTijd').textContent = [jaren && jaren + ' jaar', rest && kwartalen(rest)].filter(Boolean).join(' en ');
+  $('einde').showModal();
+}
+function opnieuw(){
+  s = start(); log = [bericht(s)]; tijdperk = -1; vorig = {};
+  $('rate').value = s.rate;
+  if ($('einde').open) $('einde').close();
+  teken();
+  scrollTo(0, 0);
+}
 $('rate').oninput = () => $('rateTxt').textContent = pct2($('rate').value);
 $('go').onclick = () => {
-  if (s.over) { s = start(); $('rate').value = s.rate; }
-  else s = stap(s, +$('rate').value);
+  if (s.over) return opnieuw();
+  s = stap(s, +$('rate').value);
+  log.push(bericht(s));
   teken();
 };
+$('ovKnop').onclick = () => $('overgang').close();
+$('opnieuw').onclick = opnieuw;
+$('terugkijken').onclick = () => $('einde').close();
+let breedte = 0;
+new ResizeObserver(() => {
+  const b = $('grafiek').clientWidth;
+  if (s && b !== breedte) { breedte = b; tekenGrafiek(); }
+}).observe($('grafiek'));
+
 function begin(data){
-  s = data && data.q ? data : start();
+  const {log: oudLog, ...stand} = data && data.q ? data : start();
+  s = stand; log = oudLog || [bericht(s)];
   $('rate').value = s.rate; teken();
 }
-window.claude?.hot?.snapshot(() => s);
+window.claude?.hot?.snapshot(() => ({...s, log}));
 window.claude?.hot?.ready ? window.claude.hot.ready(begin) : begin(window.claude?.hot?.data);
 </script>
 </main>
