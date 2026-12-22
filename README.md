@@ -25,6 +25,8 @@ de rente doet en ziet daarna waardoor de cijfers veranderden.
 - Alles wat bij het tijdperk hoort staat in `TIJDPERK` bovenin het modelblok.
 - Het model gebruikt dezelfde formules als hierboven, met eigen startcijfers,
   doelen en gebeurtenissen.
-- Score: hooguit 100 punten per kwartaal, plus 2 per punt vertrouwen dat overblijft.
+- Score: het gemiddelde vertrouwen over alle acht kwartalen, keer 10. Kwartalen na
+  ontslag tellen als 0. `hoogste` is de beste score die mogelijk is; reken die
+  opnieuw uit als je iets aan het tijdperk verandert.
 - De echte jaarcijfers komen van Parlement.com. De rente en de kwartaaleffecten in
   het spel zijn bedacht.

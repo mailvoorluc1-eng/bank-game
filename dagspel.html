@@ -67,6 +67,7 @@ th:first-child,td:first-child{text-align:left}tr:last-child td{border-bottom:0}
       <li>Hogere rente remt de prijzen, maar kost banen. Lagere rente doet het omgekeerde.</li>
       <li>Let op: het grootste deel van je besluit werkt pas een kwartaal later.</li>
       <li id="doelen"></li>
+      <li>Hoe meer vertrouwen je houdt, hoe hoger je score.</li>
     </ul>
   </div>
   <button class="hoofd" id="begin"></button>
@@ -95,9 +96,10 @@ th:first-child,td:first-child{text-align:left}tr:last-child td{border-bottom:0}
 
 <section id="einde" hidden>
   <h2 id="eindKop" tabindex="-1"></h2>
-  <div class="score"><span id="score"></span> <small>van 1000</small></div>
+  <div class="score"><span id="score"></span> <small id="hoogste"></small></div>
   <ol class="reeks" id="reeks"></ol>
   <p id="eindTekst"></p>
+  <p class="zacht">In de vakjes staat je vertrouwen na elk kwartaal. Je score is het gemiddelde daarvan, keer 10. Kwartalen die je niet haalt tellen als 0.</p>
   <div class="vak">
     <h3>Jij en de echte geschiedenis</h3>
     <table><thead><tr><th></th><th>Jij</th><th>Echt</th></tr></thead><tbody id="vergelijk"></tbody></table>
@@ -112,9 +114,9 @@ th:first-child,td:first-child{text-align:left}tr:last-child td{border-bottom:0}
 // Eén tijdperk. Alles wat per tijdperk verschilt staat hier, zodat er later meer bij kunnen.
 // aanbod: duwt de inflatie direct op. vraag: positief = minder bestedingen, dus meer werkloosheid.
 const TIJDPERK = {
-  naam: "Overleef de oliecrisis", moeilijkheid: 4, jaar: 1973, kwartaal: 4,
+  naam: "Overleef de oliecrisis", moeilijkheid: 4, hoogste: 724, jaar: 1973, kwartaal: 4,
   inleiding: "Het is oktober 1973. Arabische landen leveren geen olie meer aan Nederland. Jij bent de baas van de centrale bank. De prijzen stijgen al snel en de rente is laag. Houd het acht kwartalen vol.",
-  start: {inf: 8, unm: 2.9, exp: 7.5, rate: 5, gap: 0, trust: 60},
+  start: {inf: 8, unm: 2.9, exp: 7.5, rate: 5, gap: 0, trust: 68},
   natuurlijk: 3, neutraal: 1, anker: 5,
   goed: {inf: 7.5, unm: 4}, slecht: {inf: 9.5, unm: 5.5},
   beurten: [
@@ -157,17 +159,16 @@ function stap(t, s, stapRente){
   const exp = anker * t.anker + (1 - anker) * (0.4 * s.exp + 0.6 * inf);
   const teveelInf = Math.max(0, inf - t.goed.inf), teveelUnm = Math.max(0, unm - t.goed.unm);
   const straf = 5 * teveelInf + 8 * teveelUnm;
-  const trust = begrens(s.trust + (straf > 0 ? -straf : 5), 0, 100);
-  const punten = 100 * Math.max(0, 1 - teveelInf / 6 - teveelUnm / 4);
+  const trust = begrens(s.trust + (straf > 0 ? -straf : 15), 0, 100);
   const beurt = s.beurt + 1, ontslagen = trust <= 0;
   const kleuren = [kleur(inf, t.goed.inf, t.slecht.inf), kleur(unm, t.goed.unm, t.slecht.unm)];
   const oordeel = ['rood', 'geel', 'groen'].find(k => kleuren.includes(k));
   return {beurt, over: ontslagen || beurt >= t.beurten.length, ontslagen, inf, unm, exp, rate, gap, trust,
     oorzaken: {nieuws: [g.aanbod - 0.5 * g.vraag, g.vraag], rente: [-0.15 * effect, 0.3 * effect]},
-    hist: [...s.hist, {inf, unm, rate, punten, oordeel}]};
+    hist: [...s.hist, {inf, unm, rate, trust, oordeel}]};
 }
-// Hooguit 100 punten per kwartaal, plus 2 per punt vertrouwen dat je overhoudt: samen 1000
-const score = s => Math.round(s.hist.reduce((n, h) => n + h.punten, 0) + 2 * s.trust);
+// Gemiddeld vertrouwen over alle kwartalen, keer 10. Kwartalen na ontslag tellen als 0.
+const score = (t, s) => Math.round(10 * s.hist.reduce((n, h) => n + h.trust, 0) / t.beurten.length);
 </script>
 
 <script>
@@ -245,11 +246,12 @@ function toonEinde(){
   toon('einde');
   const n = s.hist.length;
   $('eindKop').textContent = s.ontslagen ? `Ontslagen in ${datum(n - 1)}` : 'Je hebt de oliecrisis overleefd!';
-  $('score').textContent = score(s);
+  $('score').textContent = score(T, s);
+  $('hoogste').textContent = `van de ${T.hoogste} die je kunt halen`;
   $('reeks').replaceChildren(...T.beurten.map((_, i) => {
     const h = s.hist[i], woord = h ? {groen: 'goed', geel: 'matig', rood: 'slecht'}[h.oordeel] : 'niet gespeeld';
-    const li = el('li', h ? h.oordeel : 'leeg', h ? {groen: '✓', geel: '~', rood: '✗'}[h.oordeel] : '');
-    li.setAttribute('aria-label', `${datum(i)}: ${woord}`);
+    const li = el('li', h ? h.oordeel : 'leeg', h ? Math.round(h.trust) : '–');
+    li.setAttribute('aria-label', `${datum(i)}: ${woord}${h ? ', vertrouwen ' + Math.round(h.trust) : ''}`);
     return li;
   }));
   $('eindTekst').textContent = s.ontslagen ? `Het vertrouwen was op na ${n} van de ${N} kwartalen.` : `Je hield ${Math.round(s.trust)} van de 100 vertrouwen over.`;
@@ -267,7 +269,7 @@ function begin(){ s = start(T); toonBeurt(); }
 $('naam').textContent = T.naam;
 $('moeilijk').textContent = `Moeilijkheid: ${T.moeilijkheid} van 5`;
 $('inleiding').textContent = T.inleiding;
-$('doelen').textContent = `Doel: inflatie tot ${heel(T.goed.inf)} en werkloosheid tot ${heel(T.goed.unm)}. Zit je erboven, dan daalt het vertrouwen. Bij 0 word je ontslagen.`;
+$('doelen').textContent = `Doel: inflatie tot ${heel(T.goed.inf)} en werkloosheid tot ${heel(T.goed.unm)}. Lukt dat, dan stijgt het vertrouwen. Zit je erboven, dan daalt het. Bij 0 word je ontslagen.`;
 $('begin').textContent = `Begin in ${T.jaar}`;
 $('echt').textContent = T.verhaal;
 $('lessen').replaceChildren(...T.lessen.map(l => el('li', '', l)));
