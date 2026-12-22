@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>De Centrale Bankier</title>
+<meta name="claude:search" content="Economisch browserspel waarin je als president van een centrale bank elk kwartaal de rente kiest. Je ziet inflatie, werkloosheid en vertrouwen veranderen, krijgt krantenkoppen en probeert zo lang mogelijk niet ontslagen te worden.">
+<style>
+:root{--bg:#f4f1ea;--card:#fff;--ink:#1c2430;--muted:#687080;--accent:#1f5f8b;--good:#2e7d4f;--bad:#b23a3a;--line:#ddd8cc}
+@media (prefers-color-scheme:dark){:root{--bg:#141820;--card:#1e2430;--ink:#eceae4;--muted:#9aa3b2;--accent:#6fb3e0;--good:#6fcf97;--bad:#f08080;--line:#333b4a}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
+main{max-width:620px;margin:auto;padding:20px 14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:12px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<main>
+<style>
+h1{margin:0;font-size:1.6rem}.sub{color:var(--muted);margin:0 0 14px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.stats .card{text-align:center;padding:10px 4px}
+.stats b{display:block;font-size:1.7rem}.stats span,.stats small{color:var(--muted);font-size:.8rem}
+.good{color:var(--good)}.bad{color:var(--bad)}
+.bar{height:10px;background:var(--line);border-radius:5px;overflow:hidden}.bar i{display:block;height:100%}
+#news{font-family:Georgia,serif;font-size:1.2rem;font-weight:bold}
+input[type=range]{width:100%;accent-color:var(--accent)}
+button{font:inherit;font-weight:600;width:100%;padding:11px;border:0;border-radius:8px;background:var(--accent);color:var(--card);cursor:pointer}
+table{width:100%;border-collapse:collapse;font-size:.9rem;font-variant-numeric:tabular-nums}
+td,th{text-align:right;padding:3px 4px;border-bottom:1px solid var(--line)}
+</style>
+<h1>De Centrale Bankier</h1>
+<p class="sub">Doel: inflatie rond 2%, werkloosheid laag. Is het vertrouwen op, dan word je ontslagen.</p>
+<div class="stats">
+  <div class="card"><span>Inflatie</span><b id="inf"></b><small>doel 2%</small></div>
+  <div class="card"><span>Werkloosheid</span><b id="unm"></b><small>natuurlijk 4%</small></div>
+  <div class="card"><span>Verwachte inflatie</span><b id="exp"></b><small>volgens burgers</small></div>
+</div>
+<div class="card">
+  <div>Vertrouwen: <b id="trustTxt"></b></div>
+  <div class="bar"><i id="trustBar"></i></div>
+</div>
+<div class="card"><div id="quarter" class="sub" style="margin:0"></div><div id="news" aria-live="polite"></div></div>
+<div class="card">
+  <label for="rate">Jouw beleidsrente: <b id="rateTxt"></b></label>
+  <input id="rate" type="range" min="0" max="15" step="0.25">
+  <button id="go"></button>
+</div>
+<div class="card">
+  <table><thead><tr><th>Kwartaal</th><th>Rente</th><th>Inflatie</th><th>Werkl.</th><th>Vertr.</th></tr></thead><tbody id="hist"></tbody></table>
+</div>
+<script id="model">
+// Het economische model. Alle getallen hieronder kun je zelf aanpassen.
+const DOEL = 2, U_NAT = 4, R_NEUTRAAL = 1;
+const SCHOKKEN = [
+  {kop:"Olieprijs schiet omhoog: tanken en stoken fors duurder", aanbod:3.0, vraag:0},
+  {kop:"Beurskrach! Consumenten houden de hand op de knip", aanbod:-0.3, vraag:2.2},
+  {kop:"Containerschepen vast: tekorten in de winkels", aanbod:2.2, vraag:0},
+  {kop:"Kabinet strooit met geld: bestedingen stijgen", aanbod:0, vraag:-2.0},
+  {kop:"Gasprijs keldert: energierekening omlaag", aanbod:-2.0, vraag:0},
+  {kop:"Export stort in door handelsruzie", aanbod:0, vraag:1.8}
+];
+const start = () => ({q:1, inf:2, unm:4, exp:2, rate:3, gap:0, trust:70, over:false, news:"U bent aangesteld als president van de centrale bank", hist:[]});
+
+function stap(s, rente, toeval = Math.random){
+  const schok = s.q > 1 && toeval() < 0.3 ? SCHOKKEN[Math.floor(toeval() * SCHOKKEN.length)] : null;
+  // reële rente min neutrale rente: positief = remmend beleid
+  const gap = rente - s.exp - R_NEUTRAAL;
+  // vertraging: 30% van het effect nu, 70% een kwartaal later
+  const effect = 0.3 * gap + 0.7 * s.gap;
+  const unm = Math.max(1.5, U_NAT + 0.6 * (s.unm - U_NAT) + 0.3 * effect + (schok ? schok.vraag : 0));
+  // Phillipscurve met verwachtingen
+  const inf = Math.max(-3, s.exp - 0.5 * (unm - U_NAT) + (schok ? schok.aanbod : 0));
+  // meer vertrouwen = verwachtingen beter verankerd op het doel
+  const anker = 0.4 * s.trust / 100;
+  const exp = anker * DOEL + (1 - anker) * (0.4 * s.exp + 0.6 * inf);
+  const straf = 4 * Math.max(0, Math.abs(inf - DOEL) - 1) + 4 * Math.max(0, unm - 5);
+  const trust = Math.min(100, Math.max(0, s.trust + (straf > 0 ? -straf : 3)));
+  let news;
+  if (schok) news = schok.kop;
+  else if (inf > 6) news = "Boodschappen onbetaalbaar: ‘Waar is de centrale bank?’";
+  else if (inf < 0) news = "Prijzen dalen: kopers stellen aankopen uit";
+  else if (unm > 7) news = "Massaontslagen: woede over uw renteknop";
+  else if (inf > 3) news = "Vakbonden eisen hogere lonen om inflatie";
+  else if (unm > 5) news = "Bedrijven zetten de rem op nieuwe banen";
+  else if (inf < 1) news = "Inflatie erg laag: economen vrezen deflatie";
+  else news = "Rust in de economie: ‘De bankpresident doet het prima’";
+  return {q:s.q+1, inf, unm, exp, rate:rente, gap, trust, over:trust <= 0, news,
+    hist:[[s.q, rente, inf, unm, trust], ...s.hist]};
+}
+</script>
+<script>
+const $ = id => document.getElementById(id);
+const pct = x => x.toFixed(1).replace('.', ',') + '%';
+let s;
+function teken(){
+  $('inf').textContent = pct(s.inf); $('inf').className = Math.abs(s.inf - DOEL) <= 1 ? 'good' : 'bad';
+  $('unm').textContent = pct(s.unm); $('unm').className = s.unm <= 5 ? 'good' : 'bad';
+  $('exp').textContent = pct(s.exp);
+  $('trustTxt').textContent = Math.round(s.trust) + ' / 100';
+  $('trustBar').style.width = s.trust + '%';
+  $('trustBar').style.background = s.trust > 35 ? 'var(--good)' : 'var(--bad)';
+  $('quarter').textContent = s.over ? 'Ontslagen na ' + (s.q - 1) + ' kwartalen' : 'Kwartaal ' + s.q;
+  $('news').textContent = s.over ? 'Bankpresident de laan uitgestuurd! (Laatste nieuws: ' + s.news + ')' : s.news;
+  $('rate').disabled = s.over;
+  $('go').textContent = s.over ? 'Opnieuw spelen' : 'Rentebesluit nemen';
+  $('rateTxt').textContent = pct2($('rate').value);
+  $('hist').innerHTML = s.hist.map(h => `<tr><td>${h[0]}</td><td>${pct2(h[1])}</td><td>${pct(h[2])}</td><td>${pct(h[3])}</td><td>${Math.round(h[4])}</td></tr>`).join('');
+}
+function pct2(x){ return (+x).toFixed(2).replace('.', ',') + '%'; }
+$('rate').oninput = () => $('rateTxt').textContent = pct2($('rate').value);
+$('go').onclick = () => {
+  if (s.over) { s = start(); $('rate').value = s.rate; }
+  else s = stap(s, +$('rate').value);
+  teken();
+};
+function begin(data){
+  s = data && data.q ? data : start();
+  $('rate').value = s.rate; teken();
+}
+window.claude?.hot?.snapshot(() => s);
+window.claude?.hot?.ready ? window.claude.hot.ready(begin) : begin(window.claude?.hot?.data);
+</script>
+</main>
+</body>
+</html>
