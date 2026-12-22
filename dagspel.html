@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>De Centrale Bankier: overleef de oliecrisis</title>
+<meta name="claude:search" content="Kort economisch browserspel over de oliecrisis van 1973. Je bent de baas van de centrale bank, leest acht kwartalen lang het nieuws en kiest steeds wat de rente doet. Daarna zie je je score en wat er echt gebeurde.">
+<style>
+:root{color-scheme:light;--bg:#f3e6c8;--papier:#fffaee;--ink:#33190d;--zacht:#6d4a35;--lijn:#d9c096;
+  --bruin:#5a2a14;--oranje:#d9541e;--oker:#eaa221;--groen:#3f7a3a;--geel:#b97a00;--rood:#b3261e;
+  --kop:"Cooper Black","Bookman Old Style",Rockwell,Georgia,serif;--krant:Georgia,"Times New Roman",serif}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font:17px/1.5 "Trebuchet MS",Verdana,sans-serif;overflow-wrap:break-word}
+.strepen{height:24px;background:linear-gradient(var(--bruin) 0 33%,var(--oranje) 33% 67%,var(--oker) 67%)}
+main{max-width:600px;margin:auto;padding:16px 16px 40px}
+h1,h2,h3,p{margin:0}
+h1{font:700 2.3rem/1.1 var(--kop)}
+h2{font:700 1.45rem/1.25 var(--kop)}
+h3{font:700 1rem/1.4 inherit;font-size:1rem}
+section{display:grid;gap:16px}
+section:focus,h2:focus{outline:none}
+.zacht{color:var(--zacht)}
+ul{margin:0;padding-left:1.2em}li+li{margin-top:6px}
+button{font:inherit;font-weight:700;min-height:50px;padding:8px;border:2px solid var(--bruin);border-radius:12px;background:var(--papier);color:var(--ink);cursor:pointer}
+button.hoofd{width:100%;background:var(--bruin);color:#fff}
+button:hover{background:var(--oker);color:var(--ink)}
+button:focus-visible{outline:3px solid var(--oranje);outline-offset:2px}
+.status{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+.status b{font:700 1.45rem/1.2 var(--kop)}
+.vak{background:var(--papier);border-radius:12px;padding:14px}
+.krant{background:var(--papier);padding:14px 16px 16px;border-top:5px double var(--ink);border-bottom:1px solid var(--ink)}
+.krant h2{font:700 1.5rem/1.2 var(--krant);margin-bottom:8px}
+.meters{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.meter b{display:block;font-size:1.9rem;line-height:1.2;font-variant-numeric:tabular-nums}
+.meter small{display:block;font-size:.85rem;line-height:1.35}
+.groen{color:var(--groen)}.geel{color:#8a5a00}.rood{color:var(--rood)}
+.balk{height:12px;border-radius:6px;background:var(--lijn);overflow:hidden;margin-top:6px}
+.balk i{display:block;height:100%;background:var(--groen);transition:width .5s}
+.balk i.laag{background:var(--rood)}
+.keuzes{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:10px}
+.keuzes button{padding:6px 0;font-size:1.05rem;line-height:1.2;font-variant-numeric:tabular-nums}
+.uitersten{display:flex;justify-content:space-between;font-size:.85rem;color:var(--zacht);margin-top:6px}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th,td{padding:7px 4px;text-align:right;border-bottom:1px solid var(--lijn);font-size:.95rem}
+th:first-child,td:first-child{text-align:left}tr:last-child td{border-bottom:0}
+.score{font:700 4rem/1 var(--kop);color:var(--oranje)}
+.score small{font-size:1.2rem;color:var(--zacht)}
+.reeks{margin:0;display:grid;grid-template-columns:repeat(8,1fr);gap:6px;list-style:none;padding:0}
+.reeks li{margin:0;height:40px;border-radius:8px;display:grid;place-items:center;font-weight:700;color:#fff;background:var(--groen)}
+.reeks .geel{background:var(--oker);color:var(--ink)}.reeks .rood{background:var(--rood);color:#fff}.reeks .leeg{background:var(--lijn);color:var(--zacht)}
+@media (max-width:360px){main{padding-inline:12px}h1{font-size:2rem}.meter b{font-size:1.6rem}.keuzes{gap:5px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="strepen"></div>
+<main>
+<section id="intro">
+  <h1 id="naam"></h1>
+  <p id="moeilijk" class="zacht"></p>
+  <p id="inleiding"></p>
+  <div class="vak">
+    <h3>Zo werkt het</h3>
+    <ul>
+      <li>Elk kwartaal lees je het nieuws. Daarna kies je wat de rente doet.</li>
+      <li>Hogere rente remt de prijzen, maar kost banen. Lagere rente doet het omgekeerde.</li>
+      <li>Let op: het grootste deel van je besluit werkt pas een kwartaal later.</li>
+      <li id="doelen"></li>
+    </ul>
+  </div>
+  <button class="hoofd" id="begin"></button>
+</section>
+
+<section id="spel" hidden>
+  <div class="status"><b id="datum"></b><span id="beurt"></span></div>
+  <div class="krant"><h2 id="kop" tabindex="-1"></h2><p id="tekst"></p></div>
+  <div class="meters">
+    <div class="vak meter"><span>Inflatie</span><b id="inf"></b><small id="infUitleg"></small></div>
+    <div class="vak meter"><span>Werkloosheid</span><b id="unm"></b><small id="unmUitleg"></small></div>
+  </div>
+  <div><div class="status"><span>Vertrouwen in jou</span><span id="trust"></span></div><div class="balk"><i id="trustBalk"></i></div></div>
+  <div id="kiezen">
+    <h3>De rente is <span id="rente"></span>. Wat doe je?</h3>
+    <div class="keuzes" id="keuzes"></div>
+    <div class="uitersten"><span>meer banen</span><span>minder inflatie</span></div>
+  </div>
+  <div id="gevolg" class="vak" hidden>
+    <h3>Waardoor kwam dat?</h3>
+    <table><thead><tr><th></th><th>Inflatie</th><th>Werkloosheid</th></tr></thead><tbody id="oorzaken"></tbody></table>
+    <p class="zacht" id="les" style="margin-top:8px"></p>
+  </div>
+  <button class="hoofd" id="verder" hidden></button>
+</section>
+
+<section id="einde" hidden>
+  <h2 id="eindKop" tabindex="-1"></h2>
+  <div class="score"><span id="score"></span> <small>van 1000</small></div>
+  <ol class="reeks" id="reeks"></ol>
+  <p id="eindTekst"></p>
+  <div class="vak">
+    <h3>Jij en de echte geschiedenis</h3>
+    <table><thead><tr><th></th><th>Jij</th><th>Echt</th></tr></thead><tbody id="vergelijk"></tbody></table>
+  </div>
+  <div class="vak"><h3>Wat gebeurde er echt?</h3><p id="echt" style="margin:4px 0 12px"></p><h3>Onthoud dit</h3><ul id="lessen"></ul></div>
+  <button class="hoofd" id="opnieuw">Speel nog een keer</button>
+  <p class="zacht" style="font-size:.85rem" id="bronnen"></p>
+</section>
+</main>
+
+<script id="model">
+// Eén tijdperk. Alles wat per tijdperk verschilt staat hier, zodat er later meer bij kunnen.
+// aanbod: duwt de inflatie direct op. vraag: positief = minder bestedingen, dus meer werkloosheid.
+const TIJDPERK = {
+  naam: "Overleef de oliecrisis", moeilijkheid: 4, jaar: 1973, kwartaal: 4,
+  inleiding: "Het is oktober 1973. Arabische landen leveren geen olie meer aan Nederland. Jij bent de baas van de centrale bank. De prijzen stijgen al snel en de rente is laag. Houd het acht kwartalen vol.",
+  start: {inf: 8, unm: 2.9, exp: 7.5, rate: 5, gap: 0, trust: 60},
+  natuurlijk: 3, neutraal: 1, anker: 5,
+  goed: {inf: 7.5, unm: 4}, slecht: {inf: 9.5, unm: 5.5},
+  beurten: [
+    {kop: "Olieboycot! Nederland krijgt geen olie meer", tekst: "Autorijden op zondag is verboden. Olie wordt snel duurder, en daarmee bijna alles.", aanbod: 1.3, vraag: 0.2,
+      les: "Dure olie maakt alles duurder. De rente kan geen olie maken, maar wel de rest van de prijzen afremmen."},
+    {kop: "Olie bijna vier keer zo duur, benzine op de bon", tekst: "Mensen houden minder geld over voor andere dingen. Winkels merken dat.", aanbod: 1.8, vraag: 0.4,
+      les: "Prijzen stijgen en banen verdwijnen tegelijk. Dat heet stagflatie. Met één rente kun je niet allebei oplossen."},
+    {kop: "Kabinet trekt miljarden uit om banen te redden", tekst: "Het parlement keurt een pakket van 2,25 miljard gulden goed. Er wordt meer uitgegeven.", aanbod: 0, vraag: -0.7,
+      les: "Extra uitgaven van de overheid geven banen, maar jagen ook de prijzen op."},
+    {kop: "Duitse bank Herstatt failliet, banken zijn bang", tekst: "Banken lenen elkaar minder makkelijk geld. Bedrijven stellen plannen uit.", aanbod: 0, vraag: 0.6,
+      les: "Als banken bang zijn, lenen bedrijven minder. Dat werkt net als een hogere rente."},
+    {kop: "Lonen stijgen mee met de prijzen", tekst: "Werknemers krijgen meer loon omdat alles duurder is. Bedrijven rekenen dat door aan de klant.", aanbod: 1.4, vraag: 0,
+      les: "Prijzen duwen lonen omhoog, en lonen weer de prijzen. Dat heet een loon-prijsspiraal."},
+    {kop: "Steeds meer mensen zitten zonder werk", tekst: "Volgens de rekenmeesters van het CPB zijn hoge loonkosten de grootste oorzaak.", aanbod: 0.2, vraag: 0.7,
+      les: "Hoge loonkosten maken personeel duur. Dan nemen bedrijven minder mensen aan."},
+    {kop: "Export zakt in: het buitenland koopt minder", tekst: "Ook andere landen hebben last van de crisis. Fabrieken krijgen minder bestellingen.", aanbod: 0, vraag: 0.9,
+      les: "Nederland verkoopt veel aan het buitenland. Gaat het daar slecht, dan voelen wij dat meteen."},
+    {kop: "Minister Duisenberg wil op de rem", tekst: "Het tekort van de overheid loopt op. De uitgaven mogen minder hard groeien.", aanbod: 0, vraag: 0.2,
+      les: "Als de overheid minder uitgeeft, koelt de economie af. Dan hoeft de rente minder te doen."}
+  ],
+  echt: {1974: {inf: 9.6, unm: 3.3}, 1975: {inf: 10.2, unm: 4.2}},
+  verhaal: "Het kabinet-Den Uyl koos vooral voor banen en gaf extra geld uit. De centrale bank verlaagde de rente, vooral in 1975. De inflatie liep op tot 10,2% in 1975, en de werkloosheid steeg toch.",
+  lessen: ["Bij stagflatie stijgen prijzen en werkloosheid samen. Elke keuze doet dan ergens pijn.",
+    "Als iedereen hoge inflatie verwacht, blijft die vanzelf hangen.",
+    "Rente werkt met vertraging. Wie wacht tot het misgaat, is te laat."]
+};
+
+const start = t => ({beurt: 0, over: false, ontslagen: false, hist: [], ...t.start});
+const begrens = (x, a, b) => Math.min(b, Math.max(a, x));
+const kleur = (x, goed, slecht) => x <= goed ? 'groen' : x <= slecht ? 'geel' : 'rood';
+
+function stap(t, s, stapRente){
+  const g = t.beurten[s.beurt], rate = begrens(s.rate + stapRente, 0, 20);
+  // reële rente min neutrale rente: positief = remmend. 30% werkt nu, 70% een kwartaal later.
+  const gap = rate - s.exp - t.neutraal, effect = 0.3 * gap + 0.7 * s.gap;
+  const unm = Math.max(1, t.natuurlijk + 0.6 * (s.unm - t.natuurlijk) + 0.3 * effect + g.vraag);
+  // Phillipscurve met verwachtingen
+  const inf = Math.max(-3, s.exp - 0.5 * (unm - t.natuurlijk) + g.aanbod);
+  const anker = 0.4 * s.trust / 100;
+  const exp = anker * t.anker + (1 - anker) * (0.4 * s.exp + 0.6 * inf);
+  const teveelInf = Math.max(0, inf - t.goed.inf), teveelUnm = Math.max(0, unm - t.goed.unm);
+  const straf = 5 * teveelInf + 8 * teveelUnm;
+  const trust = begrens(s.trust + (straf > 0 ? -straf : 5), 0, 100);
+  const punten = 100 * Math.max(0, 1 - teveelInf / 6 - teveelUnm / 4);
+  const beurt = s.beurt + 1, ontslagen = trust <= 0;
+  const kleuren = [kleur(inf, t.goed.inf, t.slecht.inf), kleur(unm, t.goed.unm, t.slecht.unm)];
+  const oordeel = ['rood', 'geel', 'groen'].find(k => kleuren.includes(k));
+  return {beurt, over: ontslagen || beurt >= t.beurten.length, ontslagen, inf, unm, exp, rate, gap, trust,
+    oorzaken: {nieuws: [g.aanbod - 0.5 * g.vraag, g.vraag], rente: [-0.15 * effect, 0.3 * effect]},
+    hist: [...s.hist, {inf, unm, rate, punten, oordeel}]};
+}
+// Hooguit 100 punten per kwartaal, plus 2 per punt vertrouwen dat je overhoudt: samen 1000
+const score = s => Math.round(s.hist.reduce((n, h) => n + h.punten, 0) + 2 * s.trust);
+</script>
+
+<script>
+const $ = id => document.getElementById(id), T = TIJDPERK, N = T.beurten.length;
+const getal = x => (Math.abs(x) < 0.05 ? 0 : x).toFixed(1).replace('.', ',');
+const pct = x => getal(x) + '%';
+const plus = x => (x >= 0.05 ? '+' : '') + getal(x).replace('-', '−');
+const heel = x => String(x).replace('.', ',') + '%';
+const jaarVan = i => T.jaar + Math.floor((T.kwartaal - 1 + i) / 4);
+const datum = i => jaarVan(i) + ', kwartaal ' + ((T.kwartaal - 1 + i) % 4 + 1);
+let s;
+
+function el(tag, klasse, tekst){
+  const e = document.createElement(tag);
+  if (klasse) e.className = klasse;
+  e.textContent = tekst;
+  return e;
+}
+function rij(...cellen){
+  const tr = document.createElement('tr');
+  tr.append(...cellen.map(c => el('td', '', c)));
+  return tr;
+}
+function toon(id){
+  for (const x of ['intro', 'spel', 'einde']) $(x).hidden = x !== id;
+  scrollTo(0, 0);
+}
+function tekenMeters(vorig){
+  for (const k of ['inf', 'unm']) {
+    const stand = kleur(s[k], T.goed[k], T.slecht[k]);
+    $(k).textContent = pct(s[k]);
+    $(k).className = stand;
+    const oordeel = {groen: 'Goed', geel: 'Te hoog', rood: 'Veel te hoog'}[stand];
+    $(k + 'Uitleg').textContent = vorig ? `${oordeel}. Was ${pct(vorig[k])}` : `${oordeel}. Doel: tot ${heel(T.goed[k])}`;
+  }
+  $('trust').textContent = Math.round(s.trust) + ' van 100';
+  $('trustBalk').style.width = s.trust + '%';
+  $('trustBalk').className = s.trust < 30 ? 'laag' : '';
+}
+function toonBeurt(){
+  const g = T.beurten[s.beurt];
+  toon('spel');
+  $('datum').textContent = datum(s.beurt);
+  $('beurt').textContent = `Beurt ${s.beurt + 1} van ${N}`;
+  $('kop').textContent = g.kop;
+  $('tekst').textContent = g.tekst;
+  $('rente').textContent = heel(s.rate);
+  tekenMeters();
+  $('kiezen').hidden = false;
+  $('gevolg').hidden = $('verder').hidden = true;
+  $('kop').focus({preventScroll: true});
+}
+function besluit(d){
+  if (s.over || $('kiezen').hidden) return;
+  const vorig = s, g = T.beurten[s.beurt];
+  s = stap(T, s, d);
+  $('kop').textContent = d ? `Jij ${d > 0 ? 'verhoogt' : 'verlaagt'} de rente naar ${heel(s.rate)}` : `Jij houdt de rente op ${heel(s.rate)}`;
+  const vergelijk = k => s[k] - vorig[k] >= 0.05 ? 'stijgt' : s[k] - vorig[k] <= -0.05 ? 'daalt' : 'blijft gelijk';
+  const [a, b] = [vergelijk('inf'), vergelijk('unm')];
+  $('tekst').textContent = a === b && a !== 'blijft gelijk' ? `De inflatie en de werkloosheid ${a === 'stijgt' ? 'stijgen' : 'dalen'} allebei.` : `De inflatie ${a} en de werkloosheid ${b}.`;
+  tekenMeters(vorig);
+  const o = s.oorzaken;
+  $('oorzaken').replaceChildren(
+    rij('Het nieuws', ...o.nieuws.map(plus)),
+    rij('Jouw rente, nu en vorige keer', ...o.rente.map(plus)),
+    rij('Verwachtingen en eerdere kwartalen', plus(s.inf - vorig.inf - o.nieuws[0] - o.rente[0]), plus(s.unm - vorig.unm - o.nieuws[1] - o.rente[1])));
+  $('les').textContent = g.les;
+  $('kiezen').hidden = true;
+  $('gevolg').hidden = $('verder').hidden = false;
+  $('verder').textContent = s.over ? 'Bekijk je score' : 'Volgend kwartaal';
+  scrollTo(0, 0);
+  $('kop').focus({preventScroll: true});
+}
+function toonEinde(){
+  toon('einde');
+  const n = s.hist.length;
+  $('eindKop').textContent = s.ontslagen ? `Ontslagen in ${datum(n - 1)}` : 'Je hebt de oliecrisis overleefd!';
+  $('score').textContent = score(s);
+  $('reeks').replaceChildren(...T.beurten.map((_, i) => {
+    const h = s.hist[i], woord = h ? {groen: 'goed', geel: 'matig', rood: 'slecht'}[h.oordeel] : 'niet gespeeld';
+    const li = el('li', h ? h.oordeel : 'leeg', h ? {groen: '✓', geel: '~', rood: '✗'}[h.oordeel] : '');
+    li.setAttribute('aria-label', `${datum(i)}: ${woord}`);
+    return li;
+  }));
+  $('eindTekst').textContent = s.ontslagen ? `Het vertrouwen was op na ${n} van de ${N} kwartalen.` : `Je hield ${Math.round(s.trust)} van de 100 vertrouwen over.`;
+  const rijen = [];
+  for (const [jaar, e] of Object.entries(T.echt)) {
+    const h = s.hist.filter((_, i) => jaarVan(i) === +jaar);
+    for (const [k, naam] of [['inf', 'Inflatie'], ['unm', 'Werkloosheid']])
+      rijen.push(rij(`${naam} ${jaar}`, h.length ? pct(h.reduce((a, b) => a + b[k], 0) / h.length) : 'niet gehaald', pct(e[k])));
+  }
+  $('vergelijk').replaceChildren(...rijen);
+  $('eindKop').focus({preventScroll: true});
+}
+function begin(){ s = start(T); toonBeurt(); }
+
+$('naam').textContent = T.naam;
+$('moeilijk').textContent = `Moeilijkheid: ${T.moeilijkheid} van 5`;
+$('inleiding').textContent = T.inleiding;
+$('doelen').textContent = `Doel: inflatie tot ${heel(T.goed.inf)} en werkloosheid tot ${heel(T.goed.unm)}. Zit je erboven, dan daalt het vertrouwen. Bij 0 word je ontslagen.`;
+$('begin').textContent = `Begin in ${T.jaar}`;
+$('echt').textContent = T.verhaal;
+$('lessen').replaceChildren(...T.lessen.map(l => el('li', '', l)));
+$('bronnen').textContent = 'Echte cijfers: Parlement.com. Het spel is een vereenvoudiging: de rente en de gevolgen per kwartaal zijn bedacht.';
+$('keuzes').replaceChildren(...[-2, -1, 0, 1, 2].map(d => {
+  const b = el('button', '', d ? plus(d).replace(',0', '') : 'Gelijk');
+  b.setAttribute('aria-label', d ? `Rente ${Math.abs(d)} procentpunt ${d > 0 ? 'omhoog' : 'omlaag'}` : 'Rente gelijk houden');
+  b.onclick = () => besluit(d);
+  return b;
+}));
+$('begin').onclick = $('opnieuw').onclick = begin;
+$('verder').onclick = () => s.over ? toonEinde() : toonBeurt();
+</script>
+</body>
+</html>

@@ -15,3 +15,16 @@ Spelen: open `index.html` in je browser.
   vertrouwen dichter bij het doel van 2%.
 - Vertrouwen daalt bij inflatie buiten 1–3% of werkloosheid boven 5%.
 - Na kwartaal 1: 30% kans per kwartaal op een schok.
+
+## Dagspel (proefversie)
+
+`dagspel.html` is een kort potje van acht kwartalen in één tijdperk: de oliecrisis
+van 1973. Iedereen krijgt dezelfde gebeurtenissen. Je leest het nieuws, kiest wat
+de rente doet en ziet daarna waardoor de cijfers veranderden.
+
+- Alles wat bij het tijdperk hoort staat in `TIJDPERK` bovenin het modelblok.
+- Het model gebruikt dezelfde formules als hierboven, met eigen startcijfers,
+  doelen en gebeurtenissen.
+- Score: hooguit 100 punten per kwartaal, plus 2 per punt vertrouwen dat overblijft.
+- De echte jaarcijfers komen van Parlement.com. De rente en de kwartaaleffecten in
+  het spel zijn bedacht.
