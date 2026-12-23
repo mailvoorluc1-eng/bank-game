@@ -250,8 +250,13 @@ function stap(t, s, stapRente){
   const kleuren = [kleur(inf, t.goed.inf, t.slecht.inf), kleur(unm, t.goed.unm, t.slecht.unm)];
   const oordeel = ['rood', 'geel', 'groen'].find(k => kleuren.includes(k));
   return {beurt, over: ontslagen || beurt >= t.beurten.length, ontslagen, inf, unm, exp, rate, gap, trust,
-    oorzaken: {nieuws: [g.aanbod - 0.5 * g.vraag, g.vraag], rente: [-0.15 * effect, 0.3 * effect]},
+    nieuwsEffect: g.aanbod - 0.5 * g.vraag,
     hist: [...s.hist, {inf, unm, rate, trust, oordeel}]};
+}
+// Wat een besluit met de inflatie doet, vergeleken met de rente gelijk houden: nu en een kwartaal later
+function renteEffect(t, s, stapRente){
+  const wel = stap(t, s, stapRente), niet = stap(t, s, 0);
+  return [wel.inf - niet.inf, wel.over || niet.over ? null : stap(t, wel, 0).inf - stap(t, niet, 0).inf];
 }
 // Gemiddeld vertrouwen over alle kwartalen, keer 10. Kwartalen na ontslag tellen als 0.
 const score = (t, s) => Math.round(10 * s.hist.reduce((n, h) => n + h.trust, 0) / t.beurten.length);
@@ -372,8 +377,11 @@ function besluit(){
   const a = richting('inf'), b = richting('unm'), woord = x => x > 0 ? 'stijgt' : x < 0 ? 'daalt' : 'blijft gelijk';
   const kop = a && Math.sign(a) === Math.sign(b) ? `Prijzen en werkloosheid ${a > 0 ? 'stijgen' : 'dalen'}` : `Inflatie ${woord(a)}, werkloosheid ${woord(b)}`;
   const plus = x => (x >= 0.05 ? '+' : '') + getal(x);
+  const verschil = s.rate - vorig.rate, [nu, straks] = renteEffect(T, vorig, keuze);
+  const jouw = verschil ? `Jouw ${verschil > 0 ? 'verhoging' : 'verlaging'}: ${plus(nu)} nu${straks === null ? '' : `, ${plus(straks)} volgend kwartaal`}.` : 'Jij liet de rente gelijk.';
+  const lenen = s.rate < vorig.exp ? ' Lenen blijft goedkoop, want de rente is lager dan de inflatie die mensen verwachten.' : '';
   $('actie').textContent = s.over ? 'Bekijk je bon' : 'Volgend kwartaal';
-  vertel(kop.replace('Prijzen en', 'Inflatie en'), g.les, `Effect op de inflatie: nieuws ${plus(s.oorzaken.nieuws[0])}, jouw rente ${plus(s.oorzaken.rente[0])}.`);
+  vertel(kop.replace('Prijzen en', 'Inflatie en'), g.les, `Nieuws: inflatie ${plus(s.nieuwsEffect)}. ${jouw}${lenen}`);
 }
 
 /* ---------- Bon ---------- */
